@@ -13,7 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { getStreetNameAt, getTempAt } from '../world/Biomes';
-import { findNearestEdge, findNearestNode } from '../world/RoadGraph';
+import { findNearestEdge } from '../world/RoadGraph';
 import { skyState, vehicleState } from '../state/worldState';
 import type { HeadlightMode, TimePreset } from '../state/worldState';
 
@@ -34,6 +34,7 @@ interface HUDProps {
   onTogglePhotoMode: () => void;
   onToggleSettings: () => void;
   garageOpen: boolean;
+  missionMode?: boolean;
 }
 
 // Curved white arc gauge geometry (sweeps 230° around bottom-right radial cluster!)
@@ -48,6 +49,7 @@ export function HUD({
   xp,
   onToggleGarage,
   onToggleSettings,
+  missionMode = false,
 }: HUDProps) {
   const clockRef = useRef<HTMLSpanElement>(null);
   const tempRef = useRef<HTMLSpanElement>(null);
@@ -98,14 +100,9 @@ export function HUD({
         tempRef.current.textContent = `${getTempAt(vehicleState.x, vehicleState.z)}°C`;
       }
       if (streetRef.current) {
-        const nn = findNearestNode(vehicleState.x, vehicleState.z);
-        if (nn.dist <= nn.node.radius + 2.0 && nn.node.kind === 'roundabout_node') {
-          streetRef.current.textContent = 'India Gate Circle';
-        } else {
-          const ne = findNearestEdge(vehicleState.x, vehicleState.z);
-          streetRef.current.textContent =
-            ne.dist < 32 ? ne.edge.name : getStreetNameAt(vehicleState.x, vehicleState.z);
-        }
+        const ne = findNearestEdge(vehicleState.x, vehicleState.z);
+        streetRef.current.textContent =
+          ne.dist < 28 ? ne.edge.name : getStreetNameAt(vehicleState.x, vehicleState.z);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -117,16 +114,17 @@ export function HUD({
 
   return (
     <>
-      {/* TOP-LEFT: Floating Ultra-Clean Weather / Time / Cash / Bank + Bold Street Name + [K] Hint */}
+      {/* TOP-LEFT: Hide non-essential Cash/Bank/Temp/Time & hotkey pill during active mission! */}
       <div className="fixed top-4 left-4 sm:top-5 sm:left-5 z-20 flex flex-col items-start gap-0.5 pointer-events-none">
+        {!missionMode && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] sm:text-xs font-semibold text-white rp-shadow tracking-wide">
           <span className="flex items-center gap-1">
             <Sun className="w-3.5 h-3.5 text-amber-300 rp-drop" />
-            <span ref={tempRef} className="tabular-nums">29°C</span>
+            <span ref={tempRef} className="tabular-nums">28°C</span>
           </span>
           <span className="flex items-center gap-1 text-white/90">
             <Clock className="w-3 h-3 text-white/80 rp-drop" />
-            <span ref={clockRef} className="font-mono-tech tabular-nums">11:00</span>
+            <span ref={clockRef} className="font-mono-tech tabular-nums">10:36</span>
           </span>
           <span className="flex items-center gap-1 text-emerald-300">
             <Wallet className="w-3 h-3 rp-drop" />
@@ -137,16 +135,18 @@ export function HUD({
             <span className="font-mono-tech tabular-nums">₹{bank.toLocaleString('en-IN')}</span>
           </span>
         </div>
+        )}
 
         {/* Large bold floating street / zone name */}
         <div
           ref={streetRef}
           className="text-2xl sm:text-3xl font-bold tracking-tight text-white rp-shadow leading-tight mt-0.5"
         >
-          Kartavya Path
+          —
         </div>
 
         {/* Subtle clickable pill hint */}
+        {!missionMode && (
         <button
           type="button"
           onClick={onToggleSettings}
@@ -154,12 +154,13 @@ export function HUD({
         >
           Show Hotkeys [K]
         </button>
+        )}
       </div>
 
-      {/* BOTTOM-CENTER: Clean Floating RP Status Bar (Icons + Yellow Boost + Coral Integrity + XP Track) */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-1.5">
+      {/* BOTTOM-CENTER: Hide RP icons & XP bar during mission, keep compact Health/Boost! */}
+      <div className={`fixed ${missionMode ? 'top-16 sm:top-[68px] left-4 sm:left-5 items-start' : 'bottom-4 left-1/2 -translate-x-1/2 items-center'} z-20 hidden md:flex flex-col gap-1.5`}>
         <div className="flex items-center gap-3 rp-drop">
-          {/* Compact RP utility icon strip */}
+          {!missionMode && (
           <div className="flex items-center gap-2 text-white/85">
             <Coffee className="w-3.5 h-3.5" aria-label="Chai stamina" />
             <Fuel className="w-3.5 h-3.5" aria-label="Fuel" />
@@ -174,6 +175,7 @@ export function HUD({
             <Users className="w-3.5 h-3.5" aria-label="Crew" />
             <Award className="w-3.5 h-3.5" aria-label="Rewards" />
           </div>
+          )}
 
           {/* Two thin crisp progress bars: Yellow Stamina/Boost & Coral Vehicle Integrity */}
           <div className="flex flex-col gap-1 w-32">
@@ -200,7 +202,8 @@ export function HUD({
           </div>
         </div>
 
-        {/* Thin subtle XP track + centered LVL label */}
+        {/* Thin subtle XP track + centered LVL label (hidden during missions!) */}
+        {!missionMode && (
         <div className="flex flex-col items-center gap-0.5 w-44">
           <div className="w-full h-[2.5px] rounded-full bg-black/35 overflow-hidden">
             <div
@@ -212,6 +215,7 @@ export function HUD({
             LVL {level}
           </span>
         </div>
+        )}
       </div>
 
       {/* BOTTOM-RIGHT: Clean Floating Curved White Arc Radial Speedometer */}

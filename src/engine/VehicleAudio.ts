@@ -37,6 +37,12 @@ export class VehicleAudio {
   private boostFilter: BiquadFilterNode | null = null;
   private boostGain: GainNode | null = null;
 
+  private ambientFilter: BiquadFilterNode | null = null;
+  private ambientGain: GainNode | null = null;
+  private hornFreqs: [number, number] = [410, 515];
+  private ambientVolume = 0.025;
+  private ambientFilterHz = 240;
+
   private noiseSources: AudioBufferSourceNode[] = [];
   private muted = false;
   private initialized = false;
@@ -180,6 +186,26 @@ export class VehicleAudio {
       boostGain.connect(master);
       boostSrc.start();
 
+      // --- Subtle City Ambient Bed (tuned strictly by active CityPack.audio!) ---
+      const ambSrc = ctx.createBufferSource();
+      ambSrc.buffer = noiseBuf;
+      ambSrc.loop = true;
+
+      const ambFilter = ctx.createBiquadFilter();
+      ambFilter.type = 'lowpass';
+      ambFilter.frequency.value = this.ambientFilterHz;
+      ambFilter.Q.value = 0.6;
+
+      const ambGain = ctx.createGain();
+      ambGain.gain.value = this.ambientVolume;
+
+      ambSrc.connect(ambFilter);
+      ambFilter.connect(ambGain);
+      ambGain.connect(master);
+      ambSrc.start();
+
+      this.ambientFilter = ambFilter;
+      this.ambientGain = ambGain;
       this.screechFilterA = screechFilterA;
       this.screechFilterB = screechFilterB;
       this.screechGain = screechGain;
@@ -187,7 +213,7 @@ export class VehicleAudio {
       this.dirtGain = dirtGain;
       this.boostFilter = boostFilter;
       this.boostGain = boostGain;
-      this.noiseSources = [screechSrc, dirtSrc, boostSrc];
+      this.noiseSources = [screechSrc, dirtSrc, boostSrc, ambSrc];
 
       this.initialized = true;
       if (ctx.state === 'suspended') {
@@ -202,6 +228,21 @@ export class VehicleAudio {
     this.muted = muted;
     if (!this.ctx || !this.masterGain) return;
     this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.42, this.ctx.currentTime, 0.04);
+  }
+
+  public setCityAudioProfile(profile: {
+    ambientVolume: number;
+    ambientFilterHz: number;
+    hornFreqA: number;
+    hornFreqB: number;
+  }) {
+    this.ambientVolume = profile.ambientVolume;
+    this.ambientFilterHz = profile.ambientFilterHz;
+    this.hornFreqs = [profile.hornFreqA, profile.hornFreqB];
+    if (this.ctx && this.ambientFilter && this.ambientGain) {
+      this.ambientFilter.frequency.setTargetAtTime(profile.ambientFilterHz, this.ctx.currentTime, 0.25);
+      this.ambientGain.gain.setTargetAtTime(profile.ambientVolume, this.ctx.currentTime, 0.25);
+    }
   }
 
   public isMuted() {
@@ -279,7 +320,7 @@ export class VehicleAudio {
       void this.ctx.resume().catch(() => {});
     }
     const now = this.ctx.currentTime;
-    const freqs = [410, 515]; // classic dual harmonic interval
+    const freqs = this.hornFreqs; // tuned by active CityPack.audio
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';

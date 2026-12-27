@@ -66,6 +66,8 @@ export function PerformanceGuard({
     if (st.elapsed >= 1.2) {
       const fps = st.frames / st.elapsed;
       perfState.fps = Math.round(fps);
+      perfState.drawCalls = gl.info.render.calls;
+      perfState.triangles = gl.info.render.triangles;
       st.frames = 0;
       st.elapsed = 0;
 

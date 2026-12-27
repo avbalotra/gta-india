@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getActiveCity } from '../world/ActiveCity';
 import { skyState, vehicleState } from '../state/worldState';
 import type { TimePreset } from '../state/worldState';
 
@@ -196,10 +197,22 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
     light.shadow.needsUpdate = true;
   }, [shadowMapRes]);
 
+  const lastCityWeatherRef = useRef('');
+
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    // Smoothly shift time-of-day toward preset target or continuously cycle
+    const city = getActiveCity();
+    const weather = city.weather;
+    if (lastCityWeatherRef.current !== city.id) {
+      lastCityWeatherRef.current = city.id;
+      tmp.dayZenith.set(weather.dayZenith);
+      tmp.dayHorizon.set(weather.dayHorizon);
+      tmp.dayGround.set(weather.dayGround);
+      tmp.daySun.set(weather.daySun);
+    }
+
+    // Smoothly shift time-of-day toward active city's preset target or continuously cycle
     if (preset === 'auto') {
       skyState.timeOfDay = (skyState.timeOfDay + dt * 0.28) % 24;
     } else {
@@ -207,7 +220,7 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
         preset === 'dawn'
           ? 6.45
           : preset === 'day'
-            ? 11.0
+            ? weather.defaultTimeOfDay
             : preset === 'golden'
               ? 17.65
               : 22.1;
@@ -217,11 +230,11 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
       skyState.timeOfDay = (skyState.timeOfDay + diff * Math.min(1, dt * 3.2) + 24) % 24;
     }
 
-    // Map 24h clock to solar arc (11:00 = crisp high-angle Indian afternoon sun!)
+    // Solar arc driven strictly by active CityPack weather parameters
     const angle = ((skyState.timeOfDay - 6) / 24) * Math.PI * 2;
-    const sunX = Math.cos(angle);
+    const sunX = Math.cos(angle) * weather.sunXScale;
     const sunY = Math.sin(angle);
-    const sunZ = 0.42; // high-angle warm sun casting palm & SUV shadows right across the asphalt!
+    const sunZ = weather.sunZ;
     const len = Math.hypot(sunX, sunY, sunZ) || 1;
     const sdx = sunX / len;
     const sdy = sunY / len;
@@ -325,10 +338,10 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
       hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.18, 0.44, nightFactor);
     }
 
-    // Matching exponential fog & background for pale-blue afternoon atmospheric haze
+    // Matching exponential fog & background from active CityPack weather
     if (fogRef.current) {
       fogRef.current.color.copy(tmp.horizon);
-      fogRef.current.density = 0.00058 + nightFactor * 0.00038 + goldenFactor * 0.00024;
+      fogRef.current.density = weather.fogDensity + nightFactor * 0.00038 + goldenFactor * 0.00024;
     }
     if (scene.background instanceof THREE.Color) {
       scene.background.copy(tmp.horizon);

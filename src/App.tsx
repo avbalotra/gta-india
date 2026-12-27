@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   Clock,
+  Compass,
   Flame,
   Flag,
   Moon,
@@ -21,11 +22,15 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { CITY_SUMMARIES, loadCityPack } from './cities/registry';
+import type { CityPack } from './cities/CityPack';
+import { getActiveCity, setActiveCity } from './world/ActiveCity';
 import { IndiaMap } from './world/IndiaMap';
-import { Landmarks } from './world/Landmarks';
+import { PuneDistrict } from './world/PuneDistrict';
 import { RoadGraphDebug } from './world/RoadGraphDebug';
 import { TrafficVehicles } from './world/TrafficVehicles';
-import { RoadProps } from './world/RoadProps';
+import { initTrafficSystem } from './world/TrafficSystem';
+import { rebuildRoadGraphForCity } from './world/RoadGraph';
 import { DayNightSky } from './engine/DayNightSky';
 import { PlayerController } from './engine/PlayerController';
 import { CameraRig } from './engine/CameraRig';
@@ -38,19 +43,24 @@ import {
   PAINT_OPTIONS,
   buyOrSelectPaint,
   cancelMission,
+  rebuildCityPickups,
   resetSavedProgress,
   startMission,
   subscribeMissionState,
   upgradeBoostTier,
 } from './gameplay/MissionSystem';
 import type { MissionSnapshot } from './gameplay/MissionSystem';
+import { subscribeStoryMission, exitStoryToRoam } from './gameplay/StoryMission';
+import type { StorySnapshot } from './gameplay/StoryMission';
 import { clearWantedLevel, wantedRuntime } from './gameplay/WantedSystem';
 import { MiniMap } from './ui/MiniMap';
 import { HUD } from './ui/HUD';
+import { StoryHUD } from './ui/StoryHUD';
+import { TravelScreen } from './ui/TravelScreen';
 import { MobileControls } from './ui/MobileControls';
 import { PhotoMode } from './ui/PhotoMode';
-import { FAST_TRAVEL_POINTS } from './world/Biomes';
-import { perfState, vehicleState } from './state/worldState';
+import { getFastTravelPoints } from './world/Biomes';
+import { perfState, skyState, vehicleState } from './state/worldState';
 import type {
   FastTravelId,
   GraphicsQuality,
@@ -105,6 +115,8 @@ const CONTROLS_LIST: [string, string][] = [
   ['E', 'Start Mission Beacon'],
   ['G', 'Garage (Paint & Nitro)'],
   ['P', 'Photo Mode'],
+  ['T', 'Travel (City Packs)'],
+  ['U', 'Hide / Show HUD'],
   ['B', 'Road Graph Debug'],
   ['R', 'Reset Car to Road'],
   ['K / Esc', 'Hotkeys & Settings'],
@@ -117,11 +129,15 @@ export function App() {
   const [photoMode, setPhotoMode] = useState(false);
   const [photoFov, setPhotoFov] = useState(48);
   const [roadDebug, setRoadDebug] = useState(false);
+  const [hudHidden, setHudHidden] = useState(false);
+  const [travelOpen, setTravelOpen] = useState(false);
+  const [loadingCityId, setLoadingCityId] = useState<string | null>(null);
+  const [activeCityPack, setActiveCityPack] = useState<CityPack>(() => getActiveCity());
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>('high');
   const [timePreset, setTimePreset] = useState<TimePreset>('day');
-  const [activeTravel, setActiveTravel] = useState<FastTravelId>('delhi');
+  const [activeTravel, setActiveTravel] = useState<FastTravelId>(() => getActiveCity().fastTravel[0]?.id ?? '');
   const [teleportRequest, setTeleportRequest] = useState<TeleportRequest | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [hornSignal, setHornSignal] = useState(0);
@@ -129,6 +145,7 @@ export function App() {
   const [headlightMode, setHeadlightMode] = useState<HeadlightMode>('auto');
   const [garageOpen, setGarageOpen] = useState(false);
   const [missionSnap, setMissionSnap] = useState<MissionSnapshot | null>(null);
+  const [storySnap, setStorySnap] = useState<StorySnapshot | null>(null);
   const [wantedUi, setWantedUi] = useState<{ stars: number; escapeSec: number; inSight: boolean }>({
     stars: 0,
     escapeSec: 0,
@@ -139,8 +156,10 @@ export function App() {
   const vignetteRef = useRef<HTMLDivElement>(null);
   const speedLinesRef = useRef<HTMLDivElement>(null);
   const fpsRef = useRef<HTMLSpanElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => subscribeMissionState(setMissionSnap), []);
+  useEffect(() => subscribeStoryMission(setStorySnap), []);
 
   // Sync Photo Mode pause flag with 3D simulation loop
   useEffect(() => {
@@ -170,6 +189,9 @@ export function App() {
       );
       if (fpsRef.current) {
         fpsRef.current.textContent = `${perfState.fps} FPS`;
+      }
+      if (statsRef.current) {
+        statsRef.current.textContent = `Calls: ${perfState.drawCalls} · Tris: ${Math.round(perfState.triangles / 1000)}k · Chunks: ${perfState.chunksLoaded} (L0:${perfState.lod0} L1:${perfState.lod1} L2:${perfState.lod2})`;
       }
     }, 180);
     return () => window.clearInterval(id);
@@ -201,7 +223,7 @@ export function App() {
   }, []);
 
   const handleFastTravel = useCallback((id: FastTravelId) => {
-    const anchor = FAST_TRAVEL_POINTS.find((pt) => pt.id === id);
+    const anchor = getFastTravelPoints().find((pt) => pt.id === id);
     if (!anchor) return;
     setActiveTravel(id);
     setTeleportRequest({
@@ -210,6 +232,44 @@ export function App() {
       z: anchor.z,
       heading: anchor.heading,
     });
+  }, []);
+
+  const handleToggleTravel = useCallback(() => {
+    setSettingsOpen(false);
+    setGarageOpen(false);
+    setTravelOpen((prev) => !prev);
+  }, []);
+
+  const handleSelectCity = useCallback(async (cityId: string) => {
+    setLoadingCityId(cityId);
+    try {
+      const pack = await loadCityPack(cityId);
+      exitStoryToRoam();
+      clearWantedLevel();
+      setActiveCity(pack);
+      rebuildRoadGraphForCity(pack);
+      rebuildCityPickups();
+      skyState.timeOfDay = pack.weather.defaultTimeOfDay;
+      vehicleState.x = pack.spawn.x;
+      vehicleState.z = pack.spawn.z;
+      vehicleState.heading = pack.spawn.heading;
+      vehicleState.speed = 0;
+      vehicleState.totalSpeed = 0;
+      vehicleState.speedKmh = 0;
+      vehicleState.vehicleHealth = 100;
+      initTrafficSystem(pack.spawn.x, pack.spawn.z);
+      setActiveCityPack(pack);
+      setActiveTravel(pack.fastTravel[0]?.id ?? '');
+      setTeleportRequest({
+        id: teleportCounter.current++,
+        x: pack.spawn.x,
+        z: pack.spawn.z,
+        heading: pack.spawn.heading,
+      });
+      setTravelOpen(false);
+    } finally {
+      setLoadingCityId(null);
+    }
   }, []);
 
   const handleToggleAudio = useCallback(() => setAudioMuted((prev) => !prev), []);
@@ -240,6 +300,9 @@ export function App() {
   const handleToggleRoadDebug = useCallback(() => {
     setRoadDebug((prev) => !prev);
   }, []);
+  const handleToggleHud = useCallback(() => {
+    setHudHidden((prev) => !prev);
+  }, []);
 
   const handleCapturePhoto = useCallback(() => {
     perfState.captureRequested = true;
@@ -257,6 +320,14 @@ export function App() {
 
   const activeMission = missionSnap?.activeMission ?? null;
   const save = missionSnap?.save;
+  const storyPhase = storySnap?.phase ?? 'idle';
+  const storyModalOpen = storyPhase === 'briefing' || storyPhase === 'failed' || storyPhase === 'completed';
+  const storyPlaying =
+    storyPhase === 'drive' ||
+    storyPhase === 'complication' ||
+    storyPhase === 'chase' ||
+    storyPhase === 'escape' ||
+    storyPhase === 'deliver';
 
   return (
     <div
@@ -286,12 +357,11 @@ export function App() {
             onAutoDowngrade={handleAutoDowngrade}
           />
           <DayNightSky preset={timePreset} quality={graphicsQuality} />
-          <IndiaMap />
-          <Landmarks />
-          <RoadGraphDebug visible={roadDebug} />
-          <RoadProps />
-          <TrafficVehicles />
-          <MissionMarkers />
+          <IndiaMap key={`map-${activeCityPack.id}`} />
+          <PuneDistrict key={`dist-${activeCityPack.id}`} />
+          <RoadGraphDebug key={`dbg-${activeCityPack.id}`} visible={roadDebug} />
+          <TrafficVehicles key={`trf-${activeCityPack.id}`} />
+          <MissionMarkers key={`mrk-${activeCityPack.id}`} />
           <TireMarks />
           <Particles />
           <PlayerController
@@ -307,6 +377,9 @@ export function App() {
             onTogglePhotoMode={handleTogglePhotoMode}
             onToggleSettings={handleToggleSettings}
             onToggleRoadDebug={handleToggleRoadDebug}
+            onToggleHud={handleToggleHud}
+            onToggleTravel={handleToggleTravel}
+            activeCityId={activeCityPack.id}
           />
           <CameraRig
             started={started}
@@ -353,23 +426,33 @@ export function App() {
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/55">
           <div className="flex flex-col items-center text-center px-6">
             <span className="text-[11px] uppercase tracking-[0.42em] text-amber-300/90 font-semibold mb-2 drop-shadow">
-              Open World India
+              {activeCityPack.district} · {activeCityPack.name}
             </span>
             <h1 className="text-5xl sm:text-7xl font-bold tracking-[0.14em] text-white drop-shadow-[0_6px_32px_rgba(0,0,0,0.65)]">
               INDIA ROAM
             </h1>
             <div className="h-[2px] w-32 bg-gradient-to-r from-transparent via-amber-400 to-transparent my-4" />
-            <p className="text-xs sm:text-sm text-white/80 max-w-md tracking-wide drop-shadow mb-8">
-              Drive from the Himalayan Pass through Delhi, Rajasthan &amp; Mumbai Marine Drive to Kanyakumari.
+            <p className="text-xs sm:text-sm text-white/85 max-w-md tracking-wide drop-shadow mb-8">
+              {activeCityPack.tagline} Press <span className="font-mono-tech text-amber-300">[T]</span> to travel between city packs or <span className="font-mono-tech text-amber-300">[U]</span> to hide the HUD.
             </p>
-            <button
-              type="button"
-              onClick={() => setStarted(true)}
-              className="glass-panel rounded-full px-10 py-3.5 flex items-center gap-3 text-sm font-bold tracking-[0.26em] uppercase text-slate-950 bg-gradient-to-r from-amber-300 to-orange-400 hover:from-amber-200 hover:to-orange-300 border-amber-200/60 shadow-[0_0_40px_rgba(251,146,60,0.45)] transition-all active:scale-95 cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-slate-950" />
-              <span>Play</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setStarted(true)}
+                className="glass-panel rounded-full px-10 py-3.5 flex items-center gap-3 text-sm font-bold tracking-[0.26em] uppercase text-slate-950 bg-gradient-to-r from-amber-300 to-orange-400 hover:from-amber-200 hover:to-orange-300 border-amber-200/60 shadow-[0_0_40px_rgba(251,146,60,0.45)] transition-all active:scale-95 cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-slate-950" />
+                <span>Play</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleTravel}
+                className="glass-panel rounded-full px-6 py-3.5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-white hover:bg-white/15 transition-all cursor-pointer"
+              >
+                <Compass className="w-4 h-4 text-sky-300" />
+                <span>Travel</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -386,19 +469,46 @@ export function App() {
         />
       )}
 
-      {/* Active Game HUD (hidden on Title Screen & in Photo Mode) */}
-      {started && !photoMode && (
+      {/* Visible OpenStreetMap ODbL Attribution Badge (reads live from active CityPack!) */}
+      <a
+        href={activeCityPack.attribution.url}
+        target="_blank"
+        rel="noreferrer"
+        className="fixed bottom-1 right-2 z-30 text-[10px] font-medium tracking-wide text-white/80 hover:text-white bg-slate-950/38 backdrop-blur-sm px-2 py-0.5 rounded rp-shadow transition-colors"
+      >
+        {activeCityPack.name}: {activeCityPack.attribution.text} ({activeCityPack.attribution.license})
+      </a>
+
+      {/* Travel Screen overlay for switching between lazy-loaded CityPacks */}
+      {travelOpen && (
+        <TravelScreen
+          cities={CITY_SUMMARIES}
+          activeCityId={activeCityPack.id}
+          loadingCityId={loadingCityId}
+          onSelectCity={handleSelectCity}
+          onClose={() => setTravelOpen(false)}
+        />
+      )}
+
+      {/* Story Mission Overlays (Briefing, Fail, Reward) & Active Mission Comms/LOS UI */}
+      {started && !photoMode && storySnap && (storyModalOpen || !hudHidden) && (
+        <StoryHUD snap={storySnap} />
+      )}
+
+      {/* Active Game HUD (hides automatically during Briefing/Fail/Reward, Photo Mode, or [U]!) */}
+      {started && !photoMode && !hudHidden && !storyModalOpen && (
         <>
           <MiniMap
             onFastTravel={handleFastTravel}
             activeTravel={activeTravel}
             audioMuted={audioMuted}
             onToggleAudio={handleToggleAudio}
-            toast={missionSnap?.toast ?? null}
+            toast={storyPlaying ? null : (missionSnap?.toast ?? null)}
+            missionMode={storyPlaying}
           />
 
-          {/* Top-Center Active Mission Objective & Countdown Bar (minimal translucent floating strip) */}
-          {activeMission && missionSnap && (
+          {/* Top-Center Active Side Mission Bar (hidden during story mission) */}
+          {!storyPlaying && activeMission && missionSnap && (
             <div className="fixed top-4 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-5 py-1.5 flex items-center gap-4 max-w-[92vw]">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <Flag className="w-3.5 h-3.5 shrink-0" style={{ color: activeMission.color }} />
@@ -428,8 +538,8 @@ export function App() {
             </div>
           )}
 
-          {/* Subtle Start Mission Prompt when near an idle Beacon */}
-          {!activeMission && missionSnap?.nearbyMission && (
+          {/* Subtle Start Prompt for Side Mission when idle and not at main Story Beacon */}
+          {!storyPlaying && storyPhase === 'idle' && !storySnap?.nearStartBeacon && !activeMission && missionSnap?.nearbyMission && (
             <div className="fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-30">
               <button
                 type="button"
@@ -449,15 +559,16 @@ export function App() {
             </div>
           )}
 
-          {/* TOP-RIGHT: Minimal Floating Row of 5 Crisp Wanted Stars + Subtle Icon Controls */}
+          {/* TOP-RIGHT: Hide during Story Mission (StoryHUD renders active Wanted/LOS pill only when > 0!) */}
+          {!storyPlaying && (
           <div className="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 flex flex-col items-end gap-2">
             <div className="flex items-center gap-3">
               {/* 5 Crisp Wanted Stars (muted translucent white when inactive, glowing warm amber when wanted) */}
               <div
                 className="flex items-center gap-1 rp-drop"
-                title={`Wanted Level: ${wantedUi.stars}/5`}
+                title={`Wanted Level: ${wantedUi.stars}/3`}
               >
-                {[1, 2, 3, 4, 5].map((s) => {
+                {[1, 2, 3].map((s) => {
                   const active = wantedUi.stars >= s;
                   return (
                     <Star
@@ -477,7 +588,16 @@ export function App() {
                 )}
               </div>
 
-              {/* Discreet floating utility icons (Photo, Settings/Hotkeys) */}
+              {/* Discreet floating utility icons (Travel, Photo, Settings/Hotkeys) */}
+              <button
+                type="button"
+                onClick={handleToggleTravel}
+                title="Travel to another city (T)"
+                aria-label="Open travel screen"
+                className="p-1 text-white/75 hover:text-sky-300 transition-colors rp-drop cursor-pointer"
+              >
+                <Compass className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={handleTogglePhotoMode}
@@ -740,6 +860,14 @@ export function App() {
                   </div>
                 </div>
 
+                {/* Live Renderer & Chunk/LOD Stats */}
+                <div
+                  ref={statsRef}
+                  className="font-mono-tech text-[9px] text-white/65 bg-black/25 rounded-lg px-2 py-1 text-center tabular-nums"
+                >
+                  Calls: 0 · Tris: 0k · Chunks: 0
+                </div>
+
                 {/* Reset Saved Progress (inline 2-step confirm) */}
                 <button
                   type="button"
@@ -756,6 +884,7 @@ export function App() {
               </div>
             )}
           </div>
+          )}
 
           <HUD
             cash={save?.cash ?? 12780}
@@ -774,6 +903,7 @@ export function App() {
             onTogglePhotoMode={handleTogglePhotoMode}
             onToggleSettings={handleToggleSettings}
             garageOpen={garageOpen}
+            missionMode={storyPlaying}
           />
           <MobileControls onHorn={handleHorn} />
         </>

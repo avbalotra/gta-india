@@ -1,4 +1,5 @@
-import { clamp, getBiomeWeights, lerp } from '../world/Biomes';
+import { getActiveCity } from '../world/ActiveCity';
+import { clamp, lerp } from '../world/Biomes';
 import { getDrivableHeight } from '../world/RoadNetwork';
 import { resolvePlayerCollisions } from '../world/TrafficSystem';
 import { upgradeState } from '../state/worldState';
@@ -62,14 +63,13 @@ export interface PhysicsStepResult {
 const GEAR_MAX_SPEEDS = [14, 24, 34, 44, 68];
 
 export function createInitialPhysicsState(): VehiclePhysicsState {
-  const startX = 0;
-  const startZ = -136;
-  const g = getDrivableHeight(startX, startZ);
+  const sp = getActiveCity().spawn;
+  const g = getDrivableHeight(sp.x, sp.z);
   return {
-    x: startX,
+    x: sp.x,
     y: g.height,
-    z: startZ,
-    heading: 0,
+    z: sp.z,
+    heading: sp.heading,
     vx: 0,
     vz: 0,
     yawRate: 0,
@@ -96,8 +96,8 @@ export function createInitialPhysicsState(): VehiclePhysicsState {
     isBoosting: false,
     throttle: 0,
     steerInput: 0,
-    rearLeft: { x: startX - 1.0, y: g.height, z: startZ + 1.38, onGround: true },
-    rearRight: { x: startX + 1.0, y: g.height, z: startZ + 1.38, onGround: true },
+    rearLeft: { x: sp.x - 1.0, y: g.height, z: sp.z + 1.38, onGround: true },
+    rearRight: { x: sp.x + 1.0, y: g.height, z: sp.z + 1.38, onGround: true },
   };
 }
 
@@ -125,12 +125,8 @@ export function resetPhysicsTo(state: VehiclePhysicsState, x: number, z: number,
   state.boostDepleted = false;
 }
 
-function classifySurface(x: number, y: number, z: number, onRoad: boolean): SurfaceType {
-  if (onRoad) return 'asphalt';
-  const w = getBiomeWeights(x, z);
-  if (w.himalayas > 0.25 && y > 22) return 'snow';
-  if (w.rajasthan > 0.35 || y < 2.8) return 'sand';
-  return 'grass';
+function classifySurface(_x: number, _y: number, _z: number, onRoad: boolean): SurfaceType {
+  return onRoad ? 'asphalt' : 'grass';
 }
 
 export function stepVehiclePhysics(
@@ -275,27 +271,19 @@ export function stepVehiclePhysics(
   s.vx = newFwdX * vFwd + newRightX * vLat;
   s.vz = newFwdZ * vFwd + newRightZ * vLat;
 
-  // Integrate candidate position with safe coastal ocean barrier
+  // Keep player smoothly inside the active CityPack bounds
+  const bound = getActiveCity().terrain.worldClamp;
   const nextX = s.x + s.vx * dt;
   const nextZ = s.z + s.vz * dt;
-  const nextGround = getDrivableHeight(nextX, nextZ);
+  s.x = clamp(nextX, -bound, bound);
+  s.z = clamp(nextZ, -bound, bound);
 
-  if (nextGround.height < -0.55) {
-    s.vx *= -0.28;
-    s.vz *= -0.28;
-    vFwd *= -0.22;
-    vLat *= 0.3;
-  } else {
-    s.x = clamp(nextX, -520, 520);
-    s.z = clamp(nextZ, -600, 600);
-  }
-
-  // Resolve bounding-circle collisions against AI traffic & major landmarks!
+  // Resolve bounding-circle collisions against AI traffic & static props
   const hit = resolvePlayerCollisions(s.x, s.z, s.vx, s.vz, 1.65);
   let impactIntensity = 0;
   if (hit.collided) {
-    s.x = clamp(s.x + hit.pushX, -520, 520);
-    s.z = clamp(s.z + hit.pushZ, -600, 600);
+    s.x = clamp(s.x + hit.pushX, -bound, bound);
+    s.z = clamp(s.z + hit.pushZ, -bound, bound);
     // Bounce/deflect impulse along collision normal + speed drop
     const vn = s.vx * hit.nx + s.vz * hit.nz;
     if (vn < 0) {

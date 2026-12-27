@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getActiveCity } from '../world/ActiveCity';
 import { getDrivableHeight } from '../world/RoadNetwork';
 import { MISSIONS, cashPickups, missionRuntime } from './MissionSystem';
+import { STORY_MISSION, isStoryActive, storyRuntime } from './StoryMission';
 import { wantedRuntime } from './WantedSystem';
-import { skyState } from '../state/worldState';
+import { skyState, vehicleState } from '../state/worldState';
 
 // Renders:
 // 1. Idle Mission Beacons (vertical light pillars + rotating horizontal rings)
@@ -21,8 +23,23 @@ export function MissionMarkers() {
   const policeRefs = useRef<(THREE.Group | null)[]>([]);
   const sirenRedMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const sirenBlueMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const losRingMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const policeHeadMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const policeTailMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const storyBeaconRef = useRef<THREE.Group>(null);
+  const storyBeaconRingRef = useRef<THREE.Mesh>(null);
+  const arrowRef = useRef<THREE.Group>(null);
+  const arrowMatRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  const city = getActiveCity();
+  const storyDef = city.story ?? null;
+  const storyBeaconY = useMemo(
+    () =>
+      storyDef
+        ? getDrivableHeight(storyDef.startBeacon.x, storyDef.startBeacon.z).height
+        : 0,
+    [city.id, storyDef]
+  );
 
   const beaconPositions = useMemo(
     () =>
@@ -57,12 +74,13 @@ export function MissionMarkers() {
     const t = clock.elapsedTime;
     const activeId = missionRuntime.activeMission?.id ?? null;
 
-    // 1) Idle mission beacons (hide when that mission is active or any mission is running!)
+    // 1) Idle side mission beacons (hidden while story mission is active!)
+    const storyRunning = isStoryActive() || storyRuntime.phase === 'briefing';
     for (let i = 0; i < beaconPositions.length; i++) {
       const grp = idleBeaconRefs.current[i];
       const ring = idleRingRefs.current[i];
       if (!grp) continue;
-      const show = activeId === null;
+      const show = activeId === null && !storyRunning && storyRuntime.phase === 'idle';
       grp.visible = show;
       if (show && ring) {
         ring.rotation.y = t * 1.1 + i;
@@ -71,27 +89,63 @@ export function MissionMarkers() {
       }
     }
 
-    // 2) Active mission next checkpoint beacon
+    // 1b) Main Story Mission Start Beacon (only shown when active CityPack defines a story)
+    if (storyBeaconRef.current) {
+      const showStory = Boolean(storyDef) && storyRuntime.phase === 'idle';
+      storyBeaconRef.current.visible = showStory;
+      if (showStory && storyBeaconRingRef.current) {
+        storyBeaconRingRef.current.rotation.y = t * 1.4;
+        const sc = 1 + Math.sin(t * 3.8) * 0.1;
+        storyBeaconRingRef.current.scale.set(sc, 1, sc);
+      }
+    }
+
+    // 2) Active checkpoint beacon (Story Mission takes priority over side missions)
     const cpGrp = cpGroupRef.current;
     if (cpGrp) {
+      const storyWp =
+        isStoryActive() && storyRuntime.phase !== 'chase'
+          ? STORY_MISSION.waypoints[storyRuntime.wpIndex]
+          : null;
       const active = missionRuntime.activeMission;
-      const cp = active ? active.checkpoints[missionRuntime.checkpointIndex] : null;
-      if (active && cp) {
+      const cp = storyWp ?? (active ? active.checkpoints[missionRuntime.checkpointIndex] : null);
+      const beamColor = storyWp ? storyWp.color : active?.color ?? '#34d399';
+      if (cp) {
         cpGrp.visible = true;
         const cy = getDrivableHeight(cp.x, cp.z).height;
         cpGrp.position.set(cp.x, cy, cp.z);
         if (cpRingRef.current) {
           cpRingRef.current.rotation.y = t * 1.8;
-          cpRingRef.current.position.y = 4.5 + Math.sin(t * 3.0) * 0.65;
+          cpRingRef.current.position.y = 4.2 + Math.sin(t * 3.0) * 0.6;
           const sc = 0.92 + Math.sin(t * 5.0) * 0.08;
           cpRingRef.current.scale.setScalar(sc);
         }
         if (cpBeamMatRef.current) {
-          cpBeamMatRef.current.color.set(active.color);
-          cpBeamMatRef.current.opacity = 0.24 + Math.sin(t * 4.0) * 0.07;
+          cpBeamMatRef.current.color.set(beamColor);
+          cpBeamMatRef.current.opacity = 0.25 + Math.sin(t * 4.0) * 0.08;
         }
       } else {
         cpGrp.visible = false;
+      }
+    }
+
+    // 2b) Floating 3D directional waypoint chevron hovering above the player SUV
+    if (arrowRef.current) {
+      const target = storyRuntime.arrowTarget;
+      if (isStoryActive() && target) {
+        arrowRef.current.visible = true;
+        arrowRef.current.position.set(
+          vehicleState.x,
+          vehicleState.y + 3.55 + Math.sin(t * 4.0) * 0.16,
+          vehicleState.z
+        );
+        arrowRef.current.rotation.y = Math.atan2(
+          target.x - vehicleState.x,
+          target.z - vehicleState.z
+        );
+        if (arrowMatRef.current) arrowMatRef.current.color.set(target.color);
+      } else {
+        arrowRef.current.visible = false;
       }
     }
 
@@ -131,6 +185,11 @@ export function MissionMarkers() {
         const blue = sirenBlueMats.current[i];
         if (red) red.color.set(flash ? '#ff2a2a' : '#450a0a');
         if (blue) blue.color.set(!flash ? '#3b82f6' : '#0c1f4a');
+        const losMat = losRingMats.current[i];
+        if (losMat) {
+          losMat.color.set(u.inSight ? '#ef4444' : '#38bdf8');
+          losMat.opacity = u.inSight ? 0.55 : 0.28;
+        }
       }
     }
   });
@@ -167,6 +226,40 @@ export function MissionMarkers() {
           </mesh>
         </group>
       ))}
+
+      {/* 1b. Main Story Mission Start Beacon (if active city provides one) */}
+      {storyDef && (
+      <group
+        ref={storyBeaconRef}
+        position={[storyDef.startBeacon.x, storyBeaconY, storyDef.startBeacon.z]}
+      >
+        <mesh geometry={shared.pillarGeo} position={[0, 18, 0]}>
+          <meshBasicMaterial
+            color="#f59e0b"
+            transparent
+            opacity={0.22}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        <mesh ref={storyBeaconRingRef} geometry={shared.groundRingGeo} position={[0, 0.5, 0]}>
+          <meshBasicMaterial color="#fde047" />
+        </mesh>
+      </group>
+      )}
+
+      {/* 2b. Floating 3D directional waypoint chevron hovering above the SUV */}
+      <group ref={arrowRef} visible={false}>
+        <mesh position={[0, 0, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.48, 1.35, 6]} />
+          <meshBasicMaterial ref={arrowMatRef} color="#f59e0b" />
+        </mesh>
+        <mesh position={[0, 0, -0.45]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.16, 0.16, 0.9, 6]} />
+          <meshBasicMaterial color="#fef9c3" />
+        </mesh>
+      </group>
 
       {/* 2. Active Mission Checkpoint Arch Ring */}
       <group ref={cpGroupRef} visible={false}>
@@ -277,6 +370,19 @@ export function MissionMarkers() {
               <meshBasicMaterial ref={tx < 0 ? policeTailMatRef : undefined} color="#ff2a2a" />
             </mesh>
           ))}
+          {/* Ground LOS alert ring under each patrol car (red = spotted, blue = searching) */}
+          <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[2.5, 3.05, 24]} />
+            <meshBasicMaterial
+              ref={(el) => {
+                losRingMats.current[i] = el;
+              }}
+              color="#ef4444"
+              transparent
+              opacity={0.45}
+              depthWrite={false}
+            />
+          </mesh>
         </group>
       ))}
     </group>

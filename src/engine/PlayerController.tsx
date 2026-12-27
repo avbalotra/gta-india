@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getActiveCity } from '../world/ActiveCity';
 import { clamp } from '../world/Biomes';
 import { findClosestRoadGlobal } from '../world/RoadNetwork';
 import { triggerTrafficHornYield } from '../world/TrafficSystem';
 import { missionRuntime, startMission, stepMissionSystem } from '../gameplay/MissionSystem';
+import {
+  beginStoryMission,
+  failStoryMission,
+  isStoryActive,
+  isStoryWorldPaused,
+  openStoryBriefing,
+  retryStoryCheckpoint,
+  stepStoryMission,
+  storyRuntime,
+} from '../gameplay/StoryMission';
 import { clearWantedLevel, stepWantedSystem } from '../gameplay/WantedSystem';
 import {
   createInitialPhysicsState,
@@ -28,6 +39,9 @@ interface PlayerControllerProps {
   onTogglePhotoMode: () => void;
   onToggleSettings: () => void;
   onToggleRoadDebug: () => void;
+  onToggleHud: () => void;
+  onToggleTravel: () => void;
+  activeCityId: string;
 }
 
 export function PlayerController({
@@ -43,6 +57,9 @@ export function PlayerController({
   onTogglePhotoMode,
   onToggleSettings,
   onToggleRoadDebug,
+  onToggleHud,
+  onToggleTravel,
+  activeCityId,
 }: PlayerControllerProps) {
   const carRootRef = useRef<THREE.Group>(null);
   const chassisRef = useRef<THREE.Group>(null);
@@ -85,6 +102,10 @@ export function PlayerController({
   onToggleSettingsRef.current = onToggleSettings;
   const onToggleRoadDebugRef = useRef(onToggleRoadDebug);
   onToggleRoadDebugRef.current = onToggleRoadDebug;
+  const onToggleHudRef = useRef(onToggleHud);
+  onToggleHudRef.current = onToggleHud;
+  const onToggleTravelRef = useRef(onToggleTravel);
+  onToggleTravelRef.current = onToggleTravel;
   const startedRef = useRef(started);
   startedRef.current = started;
   const photoModeRef = useRef(photoMode);
@@ -150,6 +171,14 @@ export function PlayerController({
   useEffect(() => {
     audioRef.current?.setMuted(audioMuted);
   }, [audioMuted]);
+
+  // Sync procedural Web Audio city ambience & horn tuning whenever active city changes
+  useEffect(() => {
+    const city = getActiveCity();
+    audioRef.current?.setCityAudioProfile(city.audio);
+    const sp = city.spawn;
+    resetPhysicsTo(physicsRef.current, sp.x, sp.z, sp.heading);
+  }, [activeCityId]);
 
   // Attach spotlight target object cleanly inside car root
   useEffect(() => {
@@ -233,6 +262,22 @@ export function PlayerController({
       if (e.code === 'KeyB' && !e.repeat) {
         onToggleRoadDebugRef.current();
       }
+      if (e.code === 'KeyU' && !e.repeat && !photoModeRef.current) {
+        onToggleHudRef.current();
+      }
+      if (e.code === 'KeyT' && !e.repeat && !photoModeRef.current) {
+        onToggleTravelRef.current();
+      }
+      if (e.code === 'Enter' && !e.repeat) {
+        if (storyRuntime.phase === 'briefing') {
+          beginStoryMission(physicsRef.current.x, physicsRef.current.z, physicsRef.current.heading);
+          return;
+        }
+        if (storyRuntime.phase === 'failed') {
+          retryStoryCheckpoint();
+          return;
+        }
+      }
       if (e.code === 'Escape' && !e.repeat) {
         if (photoModeRef.current) {
           onTogglePhotoRef.current();
@@ -268,10 +313,16 @@ export function PlayerController({
     const p = physicsRef.current;
     const k = keys.current;
 
-    // Fast Travel teleport request
+    // Fast Travel teleport request or Story Checkpoint retry teleport
     if (teleportRequest && teleportRequest.id !== lastTeleportIdRef.current) {
       lastTeleportIdRef.current = teleportRequest.id;
       resetPhysicsTo(p, teleportRequest.x, teleportRequest.z, teleportRequest.heading);
+    }
+    if (storyRuntime.pendingTeleport) {
+      const tp = storyRuntime.pendingTeleport;
+      storyRuntime.pendingTeleport = null;
+      resetPhysicsTo(p, tp.x, tp.z, tp.heading);
+      vehicleState.vehicleHealth = 100;
     }
 
     // Road recovery from R key or HUD Reset button
@@ -286,8 +337,8 @@ export function PlayerController({
       vehicleState.fuelPct = 82;
     }
 
-    // Step arcade-sim vehicle physics (idle on title screen & pause cleanly in Photo Mode!)
-    const paused = perfState.pauseWorld;
+    // Step arcade-sim vehicle physics (idle on title screen & pause in Photo Mode / Briefing / Fail / Reward)
+    const paused = perfState.pauseWorld || isStoryWorldPaused();
     const activeInput =
       startedRef.current && !paused
         ? {
@@ -311,23 +362,43 @@ export function PlayerController({
         }
       : stepVehiclePhysics(p, activeInput, dt);
 
-    // E key starts nearby idle mission beacon
+    // E key starts Story Mission briefing ("The Late Dabba") or nearby side mission beacon
     if (k.interactPressed && !paused) {
       k.interactPressed = false;
-      if (missionRuntime.nearbyMission && missionRuntime.status === 'idle') {
+      if (storyRuntime.phase === 'idle' && storyRuntime.nearStartBeacon) {
+        openStoryBriefing();
+        audioRef.current?.playPickupChime();
+      } else if (missionRuntime.nearbyMission && missionRuntime.status === 'idle' && !isStoryActive()) {
         startMission(missionRuntime.nearbyMission.id);
         audioRef.current?.playPickupChime();
       }
     }
 
-    // Step missions, free-roam ₹ pickups & wanted chase system (only once PLAY pressed & unpaused!)
+    // Step Story Mission, side missions, free-roam ₹ pickups & road-graph police AI
     if (startedRef.current && !paused) {
-      stepMissionSystem(dt, p.x, p.z, {
-        onPickup: () => audioRef.current?.playPickupChime(),
-        onCheckpoint: () => audioRef.current?.playPickupChime(),
-        onComplete: () => audioRef.current?.playMissionResult(true),
-        onFail: () => audioRef.current?.playMissionResult(false),
-      });
+      stepStoryMission(
+        dt,
+        p.x,
+        p.z,
+        p.heading,
+        Math.round(step.totalSpeed * 3.6),
+        vehicleState.vehicleHealth,
+        {
+          onCheckpoint: () => audioRef.current?.playPickupChime(),
+          onAlert: () => audioRef.current?.playPoliceBlip(),
+          onComplete: () => audioRef.current?.playMissionResult(true),
+          onFail: () => audioRef.current?.playMissionResult(false),
+        }
+      );
+
+      if (!isStoryActive()) {
+        stepMissionSystem(dt, p.x, p.z, {
+          onPickup: () => audioRef.current?.playPickupChime(),
+          onCheckpoint: () => audioRef.current?.playPickupChime(),
+          onComplete: () => audioRef.current?.playMissionResult(true),
+          onFail: () => audioRef.current?.playMissionResult(false),
+        });
+      }
 
       stepWantedSystem(
         dt,
@@ -340,6 +411,14 @@ export function PlayerController({
         {
           onStarRaised: () => audioRef.current?.playPoliceBlip(),
           onEscaped: () => audioRef.current?.playMissionResult(true),
+          onBusted: () => {
+            if (isStoryActive()) {
+              failStoryMission('busted');
+              audioRef.current?.playMissionResult(false);
+            } else {
+              clearWantedLevel();
+            }
+          },
         }
       );
     }
@@ -356,7 +435,8 @@ export function PlayerController({
     // Handle punchy collision audio thud + camera impact shake + vehicle integrity dip!
     if (step.impactIntensity > 0) {
       vehicleState.impactShake = Math.max(vehicleState.impactShake, step.impactIntensity);
-      vehicleState.vehicleHealth = Math.max(12, vehicleState.vehicleHealth - step.impactIntensity * 5.5);
+      const dmgMult = isStoryActive() ? 14 : 5.5;
+      vehicleState.vehicleHealth = Math.max(isStoryActive() ? 0 : 12, vehicleState.vehicleHealth - step.impactIntensity * dmgMult);
       const nowMs = performance.now();
       if (nowMs - lastImpactAudioTimeRef.current > 130) {
         lastImpactAudioTimeRef.current = nowMs;

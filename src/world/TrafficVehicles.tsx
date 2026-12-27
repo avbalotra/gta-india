@@ -199,61 +199,6 @@ function IndianTruckMesh({
   );
 }
 
-// Modern city Hatchback / Sedan
-function CityCarMesh({
-  color,
-  headMat,
-  tailMat,
-}: {
-  color: string;
-  headMat: THREE.MeshBasicMaterial;
-  tailMat: THREE.MeshBasicMaterial;
-}) {
-  return (
-    <group>
-      {/* Lower body */}
-      <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.82, 0.68, 4.1]} />
-        <meshStandardMaterial color={color} roughness={0.28} metalness={0.55} />
-      </mesh>
-      {/* Cabin greenhouse */}
-      <mesh position={[0, 1.12, 0.18]} castShadow>
-        <boxGeometry args={[1.56, 0.52, 2.15]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.14} metalness={0.85} />
-      </mesh>
-      {/* Roof cap */}
-      <mesh position={[0, 1.4, 0.2]}>
-        <boxGeometry args={[1.5, 0.08, 1.98]} />
-        <meshStandardMaterial color={color} roughness={0.28} metalness={0.55} />
-      </mesh>
-      {/* 4 Wheels */}
-      {[
-        [-0.88, -1.25],
-        [0.88, -1.25],
-        [-0.88, 1.25],
-        [0.88, 1.25],
-      ].map(([wx, wz], idx) => (
-        <mesh key={idx} position={[wx, 0.34, wz]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.34, 0.34, 0.24, 12]} />
-          <meshStandardMaterial color="#111827" roughness={0.9} />
-        </mesh>
-      ))}
-      {/* Headlights */}
-      {[-0.6, 0.6].map((hx) => (
-        <mesh key={hx} position={[hx, 0.64, -2.07]} material={headMat}>
-          <boxGeometry args={[0.36, 0.14, 0.06]} />
-        </mesh>
-      ))}
-      {/* Taillights */}
-      {[-0.62, 0.62].map((tx) => (
-        <mesh key={tx} position={[tx, 0.68, 2.07]} material={tailMat}>
-          <boxGeometry args={[0.38, 0.13, 0.06]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 // Nimble Commuter Motorcycle with stylized rider silhouette
 function MotorcycleMesh({
   color,
@@ -307,15 +252,18 @@ function MotorcycleMesh({
 
 export function TrafficVehicles() {
   const groupRefs = useRef<(THREE.Group | null)[]>([]);
+  const bodyMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const roofMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
 
   // Shared lights materials & procedural truck cargo texture (zero duplicate GPU allocations!)
   const shared = useMemo(() => {
-    initTrafficSystem();
+    initTrafficSystem(vehicleState.x, vehicleState.z);
     const boxTex = createTruckBoxTexture();
     const headMat = new THREE.MeshBasicMaterial({ color: '#fff8d1' });
-    const tailMat = new THREE.MeshBasicMaterial({ color: '#ff2b2b' });
+    const tailMat = new THREE.MeshBasicMaterial({ color: '#aa1e1e' });
+    const brakeTailMat = new THREE.MeshBasicMaterial({ color: '#ff2b2b' });
     const snapshot: TrafficVehicle[] = trafficVehicles.slice();
-    return { boxTex, headMat, tailMat, snapshot };
+    return { boxTex, headMat, tailMat, brakeTailMat, snapshot };
   }, []);
 
   useEffect(() => {
@@ -323,39 +271,61 @@ export function TrafficVehicles() {
       shared.boxTex.dispose();
       shared.headMat.dispose();
       shared.tailMat.dispose();
+      shared.brakeTailMat.dispose();
     };
   }, [shared]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     if (!perfState.pauseWorld) {
-      stepTrafficSystem(dt, vehicleState.x, vehicleState.z);
+      stepTrafficSystem(dt, vehicleState.x, vehicleState.z, vehicleState.heading);
     }
 
     // Sync traffic headlights/taillights brightness automatically at dusk/night!
     const dusk = Math.max(0, Math.min(1, (0.20 - skyState.sunElevation) / 0.25 + skyState.nightFactor * 0.55));
     const headVal = 0.45 + dusk * 0.55;
     shared.headMat.color.setRGB(headVal, headVal * 0.96, headVal * 0.78);
-    shared.tailMat.color.setRGB(0.55 + dusk * 0.45, 0.08, 0.08);
+    shared.tailMat.color.setRGB(0.45 + dusk * 0.35, 0.08, 0.08);
+    shared.brakeTailMat.color.setRGB(1.0, 0.16, 0.14);
 
-    // Update all 36 group transforms directly (zero React re-renders!)
+    // Update all pooled vehicle transforms & visibility directly (zero React re-renders!)
     for (let i = 0; i < trafficVehicles.length; i++) {
       const grp = groupRefs.current[i];
       if (!grp) continue;
       const v = trafficVehicles[i];
+      grp.visible = v.active;
+      if (!v.active) continue;
       grp.position.set(v.x, v.y, v.z);
       grp.rotation.set(v.pitch, v.heading, 0, 'YXZ');
+
+      // Toggle live brake-light intensity on cars & sync recycled pool paint color
+      const bMat = bodyMatRefs.current[i];
+      if (bMat && v.kind === 'car') {
+        bMat.color.set(v.color);
+      }
+      const rMat = roofMatRefs.current[i];
+      if (rMat && v.kind === 'car') {
+        rMat.color.set(v.secondaryColor);
+      }
+      const tailMesh = grp.getObjectByName('tail-lights') as THREE.Group | undefined;
+      if (tailMesh) {
+        const mat = v.braking ? shared.brakeTailMat : shared.tailMat;
+        for (const child of tailMesh.children) {
+          if (child instanceof THREE.Mesh) child.material = mat;
+        }
+      }
     }
   });
 
   return (
-    <group name="india-ai-traffic">
+    <group name="pune-ai-traffic-pool">
       {shared.snapshot.map((v, i) => (
         <group
           key={v.id}
           ref={(el) => {
             groupRefs.current[i] = el;
           }}
+          visible={v.active}
           position={[v.x, v.y, v.z]}
           rotation={[v.pitch, v.heading, 0, 'YXZ']}
         >
@@ -372,7 +342,57 @@ export function TrafficVehicles() {
             />
           )}
           {v.kind === 'car' && (
-            <CityCarMesh color={v.color} headMat={shared.headMat} tailMat={shared.tailMat} />
+            <group>
+              <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
+                <boxGeometry args={[1.82, 0.68, 4.1]} />
+                <meshStandardMaterial
+                  ref={(el) => {
+                    bodyMatRefs.current[i] = el;
+                  }}
+                  color={v.color}
+                  roughness={0.28}
+                  metalness={0.55}
+                />
+              </mesh>
+              <mesh position={[0, 1.12, 0.18]} castShadow>
+                <boxGeometry args={[1.56, 0.52, 2.15]} />
+                <meshStandardMaterial color="#0f172a" roughness={0.14} metalness={0.85} />
+              </mesh>
+              <mesh position={[0, 1.4, 0.2]}>
+                <boxGeometry args={[1.5, 0.08, 1.98]} />
+                <meshStandardMaterial
+                  ref={(el) => {
+                    roofMatRefs.current[i] = el;
+                  }}
+                  color={v.secondaryColor}
+                  roughness={0.28}
+                  metalness={0.55}
+                />
+              </mesh>
+              {[
+                [-0.88, -1.25],
+                [0.88, -1.25],
+                [-0.88, 1.25],
+                [0.88, 1.25],
+              ].map(([wx, wz], idx) => (
+                <mesh key={idx} position={[wx, 0.34, wz]} rotation={[0, 0, Math.PI / 2]} castShadow>
+                  <cylinderGeometry args={[0.34, 0.34, 0.24, 12]} />
+                  <meshStandardMaterial color="#111827" roughness={0.9} />
+                </mesh>
+              ))}
+              {[-0.6, 0.6].map((hx) => (
+                <mesh key={hx} position={[hx, 0.64, -2.07]} material={shared.headMat}>
+                  <boxGeometry args={[0.36, 0.14, 0.06]} />
+                </mesh>
+              ))}
+              <group name="tail-lights">
+                {[-0.62, 0.62].map((tx) => (
+                  <mesh key={tx} position={[tx, 0.68, 2.07]} material={shared.tailMat}>
+                    <boxGeometry args={[0.38, 0.13, 0.06]} />
+                  </mesh>
+                ))}
+              </group>
+            </group>
           )}
           {v.kind === 'bike' && (
             <MotorcycleMesh color={v.color} headMat={shared.headMat} tailMat={shared.tailMat} />

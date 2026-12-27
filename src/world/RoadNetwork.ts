@@ -1,10 +1,14 @@
-// Thin compatibility wrapper backed 100% by the single-source-of-truth ROAD_GRAPH!
+// Thin compatibility wrapper backed 100% by the Pune OpenStreetMap ROAD_GRAPH
 export {
   ROAD_GRAPH,
-  INDIA_GATE_CENTER,
-  ROUNDABOUT_RADIUS,
-  BRIDGE_CENTER,
+  OSM_ATTRIBUTION,
+  SHOWCASE_EDGE_ID,
+  SHOWCASE_EDGE,
+  SHOWCASE_LENGTH,
+  SPEED_BREAKERS,
   KERB_WIDTH,
+  FOOTPATH_WIDTH,
+  ROAD_SURFACE_LIFT,
   ALL_ROAD_SAMPLES,
   findNearestRoad,
   findNearestNode,
@@ -18,8 +22,9 @@ export {
   buildMergedJunctionsGeometry,
   buildMergedKerbsGeometry,
   buildMergedMarkingsGeometry,
-  buildMarineDrivePromenade,
+  buildShowcaseFootpathsGeometry,
   createCleanAsphaltTexture,
+  createPaverTexture,
   sampleEdgeAt,
 } from './RoadGraph';
 
@@ -31,12 +36,12 @@ export type {
   EdgeSample,
   JunctionPort,
   RoadGraph,
+  SpeedBreakerDef,
 } from './RoadGraph';
 
 import { ROAD_GRAPH } from './RoadGraph';
 export type RoadSample = import('./RoadGraph').EdgeSample;
 
-// Backward-compatible view for modules iterating road segments
 export const ROAD_SEGMENTS = ROAD_GRAPH.edges.map((e) => ({
   id: e.id,
   name: e.name,

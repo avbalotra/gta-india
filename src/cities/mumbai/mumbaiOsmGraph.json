@@ -1,0 +1,2452 @@
+{
+  "source": "© OpenStreetMap contributors",
+  "license": "ODbL",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "areaName": "Churchgate, Mumbai",
+  "timestamp": "2026-12-27T15:01:06Z",
+  "bbox": {
+    "minLat": 18.926,
+    "maxLat": 18.9315,
+    "minLon": 72.821,
+    "maxLon": 72.827
+  },
+  "center": {
+    "lat": 18.92875,
+    "lon": 72.824
+  },
+  "sizeMeters": [
+    632,
+    611
+  ],
+  "showcaseEdgeId": "osm_8",
+  "nodes": [
+    {
+      "id": "N1",
+      "x": 202.59,
+      "z": -192.05,
+      "kind": "junction"
+    },
+    {
+      "id": "N2",
+      "x": 148.33,
+      "z": -210.76,
+      "kind": "junction"
+    },
+    {
+      "id": "N41",
+      "x": 203.95,
+      "z": -177.94,
+      "kind": "junction"
+    },
+    {
+      "id": "N18",
+      "x": 221.75,
+      "z": -201.64,
+      "kind": "junction"
+    },
+    {
+      "id": "N3",
+      "x": -56.92,
+      "z": -292.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N28",
+      "x": -77.01,
+      "z": -238.46,
+      "kind": "junction"
+    },
+    {
+      "id": "N32",
+      "x": 96.94,
+      "z": -48.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N19",
+      "x": 399.41,
+      "z": -428.13,
+      "kind": "junction"
+    },
+    {
+      "id": "N43",
+      "x": 231.04,
+      "z": -194.06,
+      "kind": "junction"
+    },
+    {
+      "id": "N62",
+      "x": -80.77,
+      "z": -301.51,
+      "kind": "junction"
+    },
+    {
+      "id": "N31",
+      "x": 84.73,
+      "z": -47.74,
+      "kind": "junction"
+    },
+    {
+      "id": "N33",
+      "x": 106.33,
+      "z": -39.79,
+      "kind": "junction"
+    },
+    {
+      "id": "N42",
+      "x": 405.31,
+      "z": -414.73,
+      "kind": "junction"
+    },
+    {
+      "id": "N46",
+      "x": 231.92,
+      "z": -180.39,
+      "kind": "junction"
+    },
+    {
+      "id": "N63",
+      "x": -108.98,
+      "z": -312.58,
+      "kind": "junction"
+    },
+    {
+      "id": "N20",
+      "x": 104.68,
+      "z": -25.14,
+      "kind": "junction"
+    },
+    {
+      "id": "N4",
+      "x": 159.29,
+      "z": -98.96,
+      "kind": "junction"
+    },
+    {
+      "id": "N45",
+      "x": 445.91,
+      "z": -98.06,
+      "kind": "junction"
+    },
+    {
+      "id": "N27",
+      "x": 213.1,
+      "z": -170.98,
+      "kind": "junction"
+    },
+    {
+      "id": "N61",
+      "x": -121.28,
+      "z": -284.26,
+      "kind": "junction"
+    },
+    {
+      "id": "N7",
+      "x": 169.45,
+      "z": 60.82,
+      "kind": "junction"
+    },
+    {
+      "id": "N14",
+      "x": 82.73,
+      "z": -22.67,
+      "kind": "junction"
+    },
+    {
+      "id": "N5",
+      "x": 274.32,
+      "z": -24.39,
+      "kind": "junction"
+    },
+    {
+      "id": "N37",
+      "x": -170.91,
+      "z": -178.1,
+      "kind": "junction"
+    },
+    {
+      "id": "N54",
+      "x": 159.42,
+      "z": 136.82,
+      "kind": "junction"
+    },
+    {
+      "id": "N15",
+      "x": 29.27,
+      "z": 55.44,
+      "kind": "junction"
+    },
+    {
+      "id": "N11",
+      "x": 79.87,
+      "z": -43.21,
+      "kind": "junction"
+    },
+    {
+      "id": "N6",
+      "x": 434.04,
+      "z": 27.58,
+      "kind": "junction"
+    },
+    {
+      "id": "N38",
+      "x": -203.44,
+      "z": -118.99,
+      "kind": "junction"
+    },
+    {
+      "id": "N52",
+      "x": 312.94,
+      "z": 227,
+      "kind": "junction"
+    },
+    {
+      "id": "N10",
+      "x": -95.86,
+      "z": -18.21,
+      "kind": "junction"
+    },
+    {
+      "id": "N44",
+      "x": -218.4,
+      "z": -91.61,
+      "kind": "junction"
+    },
+    {
+      "id": "N53",
+      "x": 325.49,
+      "z": 233.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N17",
+      "x": 297.58,
+      "z": 241.31,
+      "kind": "junction"
+    },
+    {
+      "id": "N12",
+      "x": -233.19,
+      "z": -99.99,
+      "kind": "junction"
+    },
+    {
+      "id": "N55",
+      "x": 307.14,
+      "z": 248.67,
+      "kind": "junction"
+    },
+    {
+      "id": "N16",
+      "x": 163.73,
+      "z": 346.91,
+      "kind": "junction"
+    },
+    {
+      "id": "N39",
+      "x": -100.72,
+      "z": -10.54,
+      "kind": "junction"
+    },
+    {
+      "id": "N13",
+      "x": -141.55,
+      "z": -274.18,
+      "kind": "junction"
+    },
+    {
+      "id": "N56",
+      "x": 322.33,
+      "z": 256.91,
+      "kind": "junction"
+    },
+    {
+      "id": "N64",
+      "x": 176.96,
+      "z": 372.83,
+      "kind": "junction"
+    },
+    {
+      "id": "N51",
+      "x": -130.74,
+      "z": -24.76,
+      "kind": "junction"
+    },
+    {
+      "id": "N65",
+      "x": -121.8,
+      "z": -317.88,
+      "kind": "junction"
+    },
+    {
+      "id": "N47",
+      "x": -224.01,
+      "z": -81.85,
+      "kind": "junction"
+    },
+    {
+      "id": "N9",
+      "x": -129.17,
+      "z": 90.8,
+      "kind": "junction"
+    },
+    {
+      "id": "N48",
+      "x": -238.98,
+      "z": -89.73,
+      "kind": "junction"
+    },
+    {
+      "id": "N49",
+      "x": -250.14,
+      "z": -44.35,
+      "kind": "junction"
+    },
+    {
+      "id": "N8",
+      "x": -241.18,
+      "z": 123.02,
+      "kind": "junction"
+    },
+    {
+      "id": "N57",
+      "x": -39.05,
+      "z": 218.19,
+      "kind": "junction"
+    },
+    {
+      "id": "N59",
+      "x": -252.16,
+      "z": -69.77,
+      "kind": "junction"
+    },
+    {
+      "id": "N50",
+      "x": -242.73,
+      "z": 114.88,
+      "kind": "junction"
+    },
+    {
+      "id": "N34",
+      "x": -290.63,
+      "z": 16.87,
+      "kind": "junction"
+    },
+    {
+      "id": "N35",
+      "x": -302.35,
+      "z": 6.23,
+      "kind": "junction"
+    },
+    {
+      "id": "N40",
+      "x": -251.45,
+      "z": 118.01,
+      "kind": "junction"
+    },
+    {
+      "id": "N60",
+      "x": -346.4,
+      "z": 85.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N58",
+      "x": -318.98,
+      "z": 31.26,
+      "kind": "junction"
+    }
+  ],
+  "edges": [
+    {
+      "id": "osm_1",
+      "osmWayId": 22845692,
+      "name": "Dinshaw Wachha Road",
+      "from": "N1",
+      "to": "N2",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          202.59,
+          -192.05
+        ],
+        [
+          148.33,
+          -210.76
+        ]
+      ]
+    },
+    {
+      "id": "osm_2",
+      "osmWayId": 22845692,
+      "name": "Dinshaw Wachha Road",
+      "from": "N2",
+      "to": "N3",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          148.33,
+          -210.76
+        ],
+        [
+          116.79,
+          -223.98
+        ],
+        [
+          86.34,
+          -235.92
+        ],
+        [
+          78.69,
+          -238.92
+        ],
+        [
+          63.93,
+          -244.69
+        ],
+        [
+          12.04,
+          -265.05
+        ],
+        [
+          6.82,
+          -266.99
+        ],
+        [
+          2.73,
+          -268.33
+        ],
+        [
+          -24.53,
+          -279.28
+        ],
+        [
+          -27.62,
+          -280.5
+        ],
+        [
+          -56.92,
+          -292.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_3",
+      "osmWayId": 22845737,
+      "name": "HT Parekh Road",
+      "from": "N4",
+      "to": "N5",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          159.29,
+          -98.96
+        ],
+        [
+          168.99,
+          -92.62
+        ],
+        [
+          170.39,
+          -91.71
+        ],
+        [
+          185.45,
+          -81.95
+        ],
+        [
+          199.36,
+          -72.95
+        ],
+        [
+          210.93,
+          -65.45
+        ],
+        [
+          236.26,
+          -49.04
+        ],
+        [
+          274.32,
+          -24.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_4",
+      "osmWayId": 22845737,
+      "name": "HT Parekh Road",
+      "from": "N5",
+      "to": "N6",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          274.32,
+          -24.39
+        ],
+        [
+          345.08,
+          13.45
+        ],
+        [
+          367.17,
+          21.77
+        ],
+        [
+          388.18,
+          25.33
+        ],
+        [
+          434.04,
+          27.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_5",
+      "osmWayId": 22845821,
+      "name": "JD Daruwala Marg",
+      "from": "N7",
+      "to": "N5",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          169.45,
+          60.82
+        ],
+        [
+          198.98,
+          55.6
+        ],
+        [
+          214.53,
+          51.65
+        ],
+        [
+          226.97,
+          45.51
+        ],
+        [
+          247.98,
+          14.5
+        ],
+        [
+          274.32,
+          -24.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_6",
+      "osmWayId": 22845888,
+      "name": "Freedom Fighter Ramnanth Goenka Marg",
+      "from": "N8",
+      "to": "N9",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -241.18,
+          123.02
+        ],
+        [
+          -170.04,
+          102.11
+        ],
+        [
+          -129.17,
+          90.8
+        ]
+      ]
+    },
+    {
+      "id": "osm_7",
+      "osmWayId": 22845929,
+      "name": "Jeevan Bima Road",
+      "from": "N10",
+      "to": "N11",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -95.86,
+          -18.21
+        ],
+        [
+          -77.96,
+          -38.45
+        ],
+        [
+          -65.05,
+          -48.47
+        ],
+        [
+          -50.29,
+          -56.5
+        ],
+        [
+          -33.75,
+          -63.22
+        ],
+        [
+          -17.02,
+          -67.75
+        ],
+        [
+          7.51,
+          -66.81
+        ],
+        [
+          40.22,
+          -57.81
+        ],
+        [
+          42.45,
+          -57.2
+        ],
+        [
+          79.87,
+          -43.21
+        ]
+      ]
+    },
+    {
+      "id": "osm_8",
+      "osmWayId": 22846055,
+      "name": "Marine Drive",
+      "from": "N12",
+      "to": "N13",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -233.19,
+          -99.99
+        ],
+        [
+          -185.31,
+          -185.25
+        ],
+        [
+          -154.76,
+          -244.95
+        ],
+        [
+          -141.55,
+          -274.18
+        ]
+      ]
+    },
+    {
+      "id": "osm_9",
+      "osmWayId": 130533409,
+      "name": "Jamshedji Tata Road",
+      "from": "N14",
+      "to": "N15",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          82.73,
+          -22.67
+        ],
+        [
+          47.5,
+          23.27
+        ],
+        [
+          29.27,
+          55.44
+        ]
+      ]
+    },
+    {
+      "id": "osm_10",
+      "osmWayId": 134139725,
+      "name": "Free Press Journal Road",
+      "from": "N16",
+      "to": "N17",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          163.73,
+          346.91
+        ],
+        [
+          204.6,
+          316.4
+        ],
+        [
+          234.58,
+          289.99
+        ],
+        [
+          297.58,
+          241.31
+        ]
+      ]
+    },
+    {
+      "id": "osm_11",
+      "osmWayId": 152317217,
+      "name": "Jamshedji Tata Road",
+      "from": "N18",
+      "to": "N19",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          221.75,
+          -201.64
+        ],
+        [
+          296.09,
+          -301.87
+        ],
+        [
+          324.3,
+          -339.9
+        ],
+        [
+          340.37,
+          -359.36
+        ],
+        [
+          344.71,
+          -364.62
+        ],
+        [
+          347.18,
+          -367.61
+        ],
+        [
+          357.47,
+          -380.05
+        ],
+        [
+          364.22,
+          -388.37
+        ],
+        [
+          367.39,
+          -392.27
+        ],
+        [
+          399.41,
+          -428.13
+        ]
+      ]
+    },
+    {
+      "id": "osm_12",
+      "osmWayId": 152317218,
+      "name": "Jeevan Bima Road",
+      "from": "N20",
+      "to": "N7",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          104.68,
+          -25.14
+        ],
+        [
+          130.62,
+          -5.07
+        ],
+        [
+          139.6,
+          3.27
+        ],
+        [
+          151.15,
+          17.2
+        ],
+        [
+          160.46,
+          33.73
+        ],
+        [
+          169.45,
+          60.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_15",
+      "osmWayId": 236608606,
+      "name": "Madame Cama Road",
+      "from": "N10",
+      "to": "N15",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -95.86,
+          -18.21
+        ],
+        [
+          29.27,
+          55.44
+        ]
+      ]
+    },
+    {
+      "id": "osm_18",
+      "osmWayId": 431494592,
+      "name": "Hasmukhbhai T. Parekh Road",
+      "from": "N27",
+      "to": "N4",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          213.1,
+          -170.98
+        ],
+        [
+          191.42,
+          -142.77
+        ],
+        [
+          171.92,
+          -116.18
+        ],
+        [
+          159.29,
+          -98.96
+        ]
+      ]
+    },
+    {
+      "id": "osm_19",
+      "osmWayId": 438385029,
+      "name": "Churchgate Lane",
+      "from": "N28",
+      "to": "N2",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -77.01,
+          -238.46
+        ],
+        [
+          0.51,
+          -206.96
+        ],
+        [
+          23.02,
+          -196.58
+        ],
+        [
+          82.42,
+          -169.18
+        ],
+        [
+          98.04,
+          -163.61
+        ],
+        [
+          104.25,
+          -161.23
+        ],
+        [
+          111.04,
+          -161.65
+        ],
+        [
+          148.33,
+          -210.76
+        ]
+      ]
+    },
+    {
+      "id": "osm_21",
+      "osmWayId": 625655200,
+      "name": "Jamshedji Tata Road",
+      "from": "N31",
+      "to": "N32",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          84.73,
+          -47.74
+        ],
+        [
+          89.64,
+          -49.43
+        ],
+        [
+          94.84,
+          -49.38
+        ],
+        [
+          96.94,
+          -48.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_22",
+      "osmWayId": 625655200,
+      "name": "Jamshedji Tata Road",
+      "from": "N32",
+      "to": "N33",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          96.94,
+          -48.6
+        ],
+        [
+          99.71,
+          -47.58
+        ],
+        [
+          103.69,
+          -44.25
+        ],
+        [
+          106.33,
+          -39.79
+        ]
+      ]
+    },
+    {
+      "id": "osm_23",
+      "osmWayId": 625655200,
+      "name": "Jamshedji Tata Road",
+      "from": "N33",
+      "to": "N20",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          106.33,
+          -39.79
+        ],
+        [
+          107.3,
+          -34.7
+        ],
+        [
+          106.65,
+          -30.05
+        ],
+        [
+          104.68,
+          -25.14
+        ]
+      ]
+    },
+    {
+      "id": "osm_24",
+      "osmWayId": 625655200,
+      "name": "Jamshedji Tata Road",
+      "from": "N20",
+      "to": "N14",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          104.68,
+          -25.14
+        ],
+        [
+          101.38,
+          -22.43
+        ],
+        [
+          97.26,
+          -20.17
+        ],
+        [
+          92.66,
+          -19.27
+        ],
+        [
+          87.99,
+          -19.81
+        ],
+        [
+          83.71,
+          -21.75
+        ],
+        [
+          82.73,
+          -22.67
+        ]
+      ]
+    },
+    {
+      "id": "osm_25",
+      "osmWayId": 625655200,
+      "name": "Jamshedji Tata Road",
+      "from": "N14",
+      "to": "N11",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          82.73,
+          -22.67
+        ],
+        [
+          79.93,
+          -25.29
+        ],
+        [
+          77.54,
+          -29.89
+        ],
+        [
+          76.86,
+          -35.03
+        ],
+        [
+          77.94,
+          -40.1
+        ],
+        [
+          79.87,
+          -43.21
+        ]
+      ]
+    },
+    {
+      "id": "osm_28",
+      "osmWayId": 1009368757,
+      "name": "Churchgate Lane",
+      "from": "N34",
+      "to": "N35",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -290.63,
+          16.87
+        ],
+        [
+          -302.35,
+          6.23
+        ]
+      ]
+    },
+    {
+      "id": "osm_30",
+      "osmWayId": 1136654435,
+      "name": "Marine Drive",
+      "from": "N37",
+      "to": "N38",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -170.91,
+          -178.1
+        ],
+        [
+          -193.39,
+          -137.4
+        ],
+        [
+          -203.44,
+          -118.99
+        ]
+      ]
+    },
+    {
+      "id": "osm_31",
+      "osmWayId": 1136697414,
+      "name": "Madame Cama Road",
+      "from": "N17",
+      "to": "N39",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          297.58,
+          241.31
+        ],
+        [
+          287.34,
+          231.66
+        ],
+        [
+          261.8,
+          207.01
+        ],
+        [
+          224.81,
+          186.95
+        ],
+        [
+          208.84,
+          178.29
+        ],
+        [
+          -100.72,
+          -10.54
+        ]
+      ]
+    },
+    {
+      "id": "osm_32",
+      "osmWayId": 1153960183,
+      "name": "Barrister Rajni Patel Marg",
+      "from": "N40",
+      "to": "N34",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -251.45,
+          118.01
+        ],
+        [
+          -258.7,
+          85.24
+        ],
+        [
+          -267.01,
+          47.66
+        ],
+        [
+          -274.27,
+          32.11
+        ],
+        [
+          -280.91,
+          25.71
+        ],
+        [
+          -290.63,
+          16.87
+        ]
+      ]
+    },
+    {
+      "id": "osm_34",
+      "osmWayId": 1171519860,
+      "name": "Jamshedji Tata Road",
+      "from": "N32",
+      "to": "N41",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          96.94,
+          -48.6
+        ],
+        [
+          120.58,
+          -77.48
+        ],
+        [
+          144.53,
+          -107.54
+        ],
+        [
+          159.21,
+          -125.97
+        ],
+        [
+          163.52,
+          -131.38
+        ],
+        [
+          203.95,
+          -177.94
+        ]
+      ]
+    },
+    {
+      "id": "osm_35",
+      "osmWayId": 1171519862,
+      "name": "Churchgate Lane",
+      "from": "N42",
+      "to": "N43",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          405.31,
+          -414.73
+        ],
+        [
+          363.86,
+          -358.87
+        ],
+        [
+          358.18,
+          -351.5
+        ],
+        [
+          309.04,
+          -290.91
+        ],
+        [
+          294.6,
+          -273.1
+        ],
+        [
+          257.53,
+          -226.39
+        ],
+        [
+          231.04,
+          -194.06
+        ]
+      ]
+    },
+    {
+      "id": "osm_37",
+      "osmWayId": 1171519864,
+      "name": "Madame Cama Road",
+      "from": "N12",
+      "to": "N44",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -233.19,
+          -99.99
+        ],
+        [
+          -218.4,
+          -91.61
+        ]
+      ]
+    },
+    {
+      "id": "osm_38",
+      "osmWayId": 1174204491,
+      "name": "Dinshaw Wachha Road",
+      "from": "N45",
+      "to": "N46",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          445.91,
+          -98.06
+        ],
+        [
+          438.22,
+          -98.04
+        ],
+        [
+          394.24,
+          -108.09
+        ],
+        [
+          353.24,
+          -122.97
+        ],
+        [
+          326.73,
+          -134.93
+        ],
+        [
+          289.27,
+          -151.82
+        ],
+        [
+          231.92,
+          -180.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_39",
+      "osmWayId": 1178037695,
+      "name": "Madame Cama Road",
+      "from": "N47",
+      "to": "N48",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -224.01,
+          -81.85
+        ],
+        [
+          -238.98,
+          -89.73
+        ]
+      ]
+    },
+    {
+      "id": "osm_41",
+      "osmWayId": 1178037697,
+      "name": "Madame Cama Road",
+      "from": "N44",
+      "to": "N10",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -218.4,
+          -91.61
+        ],
+        [
+          -211.09,
+          -87.55
+        ],
+        [
+          -173.31,
+          -66.52
+        ],
+        [
+          -160.7,
+          -59.51
+        ],
+        [
+          -144.21,
+          -49.45
+        ],
+        [
+          -141.94,
+          -48.06
+        ],
+        [
+          -112.06,
+          -29.83
+        ],
+        [
+          -95.86,
+          -18.21
+        ]
+      ]
+    },
+    {
+      "id": "osm_42",
+      "osmWayId": 1178037699,
+      "name": "Barrister Rajni Patel Marg",
+      "from": "N49",
+      "to": "N50",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -250.14,
+          -44.35
+        ],
+        [
+          -255.5,
+          0.33
+        ],
+        [
+          -257.05,
+          42.62
+        ],
+        [
+          -255.86,
+          48.15
+        ],
+        [
+          -254.9,
+          52.85
+        ],
+        [
+          -252.04,
+          66.89
+        ],
+        [
+          -249.51,
+          79.28
+        ],
+        [
+          -246.5,
+          95.07
+        ],
+        [
+          -242.73,
+          114.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_43",
+      "osmWayId": 1178037700,
+      "name": "Barrister Rajni Patel Marg",
+      "from": "N47",
+      "to": "N49",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -224.01,
+          -81.85
+        ],
+        [
+          -227.37,
+          -77.03
+        ],
+        [
+          -238.54,
+          -61.01
+        ],
+        [
+          -250.14,
+          -44.35
+        ]
+      ]
+    },
+    {
+      "id": "osm_44",
+      "osmWayId": 1178038145,
+      "name": "Madame Cama Road",
+      "from": "N39",
+      "to": "N51",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -100.72,
+          -10.54
+        ],
+        [
+          -122.58,
+          -19.76
+        ],
+        [
+          -130.74,
+          -24.76
+        ]
+      ]
+    },
+    {
+      "id": "osm_45",
+      "osmWayId": 1178038145,
+      "name": "Madame Cama Road",
+      "from": "N51",
+      "to": "N47",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -130.74,
+          -24.76
+        ],
+        [
+          -167.77,
+          -47.42
+        ],
+        [
+          -205.72,
+          -70.67
+        ],
+        [
+          -217.54,
+          -77.89
+        ],
+        [
+          -222.54,
+          -80.95
+        ],
+        [
+          -224.01,
+          -81.85
+        ]
+      ]
+    },
+    {
+      "id": "osm_46",
+      "osmWayId": 1178042447,
+      "name": "Madame Cama Road",
+      "from": "N52",
+      "to": "N53",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          312.94,
+          227
+        ],
+        [
+          319.22,
+          230.3
+        ],
+        [
+          325.49,
+          233.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_47",
+      "osmWayId": 1178042448,
+      "name": "Madame Cama Road",
+      "from": "N54",
+      "to": "N52",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          159.42,
+          136.82
+        ],
+        [
+          230.18,
+          176.86
+        ],
+        [
+          281.03,
+          205.63
+        ],
+        [
+          298.11,
+          218.39
+        ],
+        [
+          312.94,
+          227
+        ]
+      ]
+    },
+    {
+      "id": "osm_48",
+      "osmWayId": 1178044116,
+      "name": "Madame Cama Road",
+      "from": "N55",
+      "to": "N17",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          307.14,
+          248.67
+        ],
+        [
+          297.58,
+          241.31
+        ]
+      ]
+    },
+    {
+      "id": "osm_49",
+      "osmWayId": 1178051353,
+      "name": "Free Press Journal Road",
+      "from": "N17",
+      "to": "N52",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          297.58,
+          241.31
+        ],
+        [
+          312.94,
+          227
+        ]
+      ]
+    },
+    {
+      "id": "osm_51",
+      "osmWayId": 1190362242,
+      "name": "Free Press Journal Road",
+      "from": "N53",
+      "to": "N55",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          325.49,
+          233.6
+        ],
+        [
+          307.14,
+          248.67
+        ]
+      ]
+    },
+    {
+      "id": "osm_52",
+      "osmWayId": 1190362246,
+      "name": "Madame Cama Road",
+      "from": "N56",
+      "to": "N55",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          322.33,
+          256.91
+        ],
+        [
+          313.47,
+          252.91
+        ],
+        [
+          307.14,
+          248.67
+        ]
+      ]
+    },
+    {
+      "id": "osm_53",
+      "osmWayId": 1206792815,
+      "name": "Vidhan Bhavan Road",
+      "from": "N9",
+      "to": "N51",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -129.17,
+          90.8
+        ],
+        [
+          -133.66,
+          76.72
+        ],
+        [
+          -138.31,
+          62.17
+        ],
+        [
+          -140.52,
+          49.48
+        ],
+        [
+          -142.16,
+          39.57
+        ],
+        [
+          -143.66,
+          13.01
+        ],
+        [
+          -130.74,
+          -24.76
+        ]
+      ]
+    },
+    {
+      "id": "osm_54",
+      "osmWayId": 1206792816,
+      "name": "Churchgate Lane",
+      "from": "N57",
+      "to": "N9",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -39.05,
+          218.19
+        ],
+        [
+          -58.16,
+          191.9
+        ],
+        [
+          -86.51,
+          161.13
+        ],
+        [
+          -94.54,
+          150.93
+        ],
+        [
+          -98.52,
+          144.67
+        ],
+        [
+          -113.96,
+          120.68
+        ],
+        [
+          -129.17,
+          90.8
+        ]
+      ]
+    },
+    {
+      "id": "osm_55",
+      "osmWayId": 1218433040,
+      "name": "Road No 3",
+      "from": "N4",
+      "to": "N33",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          159.29,
+          -98.96
+        ],
+        [
+          157.26,
+          -96.69
+        ],
+        [
+          135.98,
+          -72.91
+        ],
+        [
+          106.33,
+          -39.79
+        ]
+      ]
+    },
+    {
+      "id": "osm_56",
+      "osmWayId": 1235473861,
+      "name": "Madame Cama Road",
+      "from": "N15",
+      "to": "N54",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          29.27,
+          55.44
+        ],
+        [
+          159.42,
+          136.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_57",
+      "osmWayId": 1240765606,
+      "name": "Sir Dorab Tata Road",
+      "from": "N58",
+      "to": "N35",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -318.98,
+          31.26
+        ],
+        [
+          -317.2,
+          29.09
+        ],
+        [
+          -302.35,
+          6.23
+        ]
+      ]
+    },
+    {
+      "id": "osm_58",
+      "osmWayId": 1240765606,
+      "name": "Sir Dorab Tata Road",
+      "from": "N35",
+      "to": "N59",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -302.35,
+          6.23
+        ],
+        [
+          -252.16,
+          -69.77
+        ]
+      ]
+    },
+    {
+      "id": "osm_59",
+      "osmWayId": 1240765607,
+      "name": "Sir Dorab Tata Road",
+      "from": "N49",
+      "to": "N34",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -250.14,
+          -44.35
+        ],
+        [
+          -290.63,
+          16.87
+        ]
+      ]
+    },
+    {
+      "id": "osm_60",
+      "osmWayId": 1240765607,
+      "name": "Sir Dorab Tata Road",
+      "from": "N34",
+      "to": "N60",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -290.63,
+          16.87
+        ],
+        [
+          -339.44,
+          76.55
+        ],
+        [
+          -346.4,
+          85.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_61",
+      "osmWayId": 1241557704,
+      "name": "Marine Drive",
+      "from": "N61",
+      "to": "N37",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -121.28,
+          -284.26
+        ],
+        [
+          -131.85,
+          -261.65
+        ],
+        [
+          -147.77,
+          -227.59
+        ],
+        [
+          -170.91,
+          -178.1
+        ]
+      ]
+    },
+    {
+      "id": "osm_62",
+      "osmWayId": 1241557705,
+      "name": "Dinshaw Wachha Road",
+      "from": "N62",
+      "to": "N63",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -80.77,
+          -301.51
+        ],
+        [
+          -101.51,
+          -309.65
+        ],
+        [
+          -108.98,
+          -312.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_63",
+      "osmWayId": 1308550066,
+      "name": "Free Press Journal Road",
+      "from": "N55",
+      "to": "N64",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          307.14,
+          248.67
+        ],
+        [
+          301.56,
+          253.09
+        ],
+        [
+          264.18,
+          280.98
+        ],
+        [
+          236.32,
+          303.15
+        ],
+        [
+          213.96,
+          323.71
+        ],
+        [
+          176.96,
+          372.83
+        ]
+      ]
+    },
+    {
+      "id": "osm_65",
+      "osmWayId": 1416306571,
+      "name": "Jamshedji Tata Road",
+      "from": "N41",
+      "to": "N1",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          203.95,
+          -177.94
+        ],
+        [
+          202.39,
+          -180.66
+        ],
+        [
+          201.35,
+          -185.57
+        ],
+        [
+          201.9,
+          -190.57
+        ],
+        [
+          202.59,
+          -192.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_66",
+      "osmWayId": 1416306571,
+      "name": "Jamshedji Tata Road",
+      "from": "N1",
+      "to": "N18",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          202.59,
+          -192.05
+        ],
+        [
+          203.99,
+          -195.14
+        ],
+        [
+          207.4,
+          -198.84
+        ],
+        [
+          211.8,
+          -201.3
+        ],
+        [
+          216.74,
+          -202.25
+        ],
+        [
+          221.75,
+          -201.64
+        ]
+      ]
+    },
+    {
+      "id": "osm_67",
+      "osmWayId": 1416306571,
+      "name": "Jamshedji Tata Road",
+      "from": "N18",
+      "to": "N43",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          221.75,
+          -201.64
+        ],
+        [
+          226.3,
+          -199.49
+        ],
+        [
+          229.96,
+          -196.04
+        ],
+        [
+          231.04,
+          -194.06
+        ]
+      ]
+    },
+    {
+      "id": "osm_68",
+      "osmWayId": 1416306571,
+      "name": "Jamshedji Tata Road",
+      "from": "N43",
+      "to": "N46",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          231.04,
+          -194.06
+        ],
+        [
+          232.33,
+          -191.7
+        ],
+        [
+          233.26,
+          -186.85
+        ],
+        [
+          232.64,
+          -181.95
+        ],
+        [
+          231.92,
+          -180.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_69",
+      "osmWayId": 1416306571,
+      "name": "Jamshedji Tata Road",
+      "from": "N46",
+      "to": "N27",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          231.92,
+          -180.39
+        ],
+        [
+          230.56,
+          -177.47
+        ],
+        [
+          227.2,
+          -173.85
+        ],
+        [
+          222.87,
+          -171.42
+        ],
+        [
+          218.03,
+          -170.43
+        ],
+        [
+          213.1,
+          -170.98
+        ]
+      ]
+    },
+    {
+      "id": "osm_71",
+      "osmWayId": 1422597184,
+      "name": "Marine Drive",
+      "from": "N63",
+      "to": "N61",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -108.98,
+          -312.58
+        ],
+        [
+          -114.01,
+          -301
+        ],
+        [
+          -121.28,
+          -284.26
+        ]
+      ]
+    },
+    {
+      "id": "osm_72",
+      "osmWayId": 1444852907,
+      "name": "Sir Dorab Tata Road",
+      "from": "N59",
+      "to": "N48",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          -252.16,
+          -69.77
+        ],
+        [
+          -241.67,
+          -85.66
+        ],
+        [
+          -239.91,
+          -88.33
+        ],
+        [
+          -238.98,
+          -89.73
+        ]
+      ]
+    },
+    {
+      "id": "osm_73",
+      "osmWayId": 1444852909,
+      "name": "Marine Drive",
+      "from": "N13",
+      "to": "N65",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -141.55,
+          -274.18
+        ],
+        [
+          -127.93,
+          -304.32
+        ],
+        [
+          -126.93,
+          -306.52
+        ],
+        [
+          -121.8,
+          -317.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_74",
+      "osmWayId": 1444853963,
+      "name": "Marine Drive",
+      "from": "N38",
+      "to": "N44",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.7,
+      "speedLimitKmh": 55,
+      "points": [
+        [
+          -203.44,
+          -118.99
+        ],
+        [
+          -217.16,
+          -93.86
+        ],
+        [
+          -218.4,
+          -91.61
+        ]
+      ]
+    },
+    {
+      "id": "osm_75",
+      "osmWayId": 1468907404,
+      "name": "Jeevan Bima Road",
+      "from": "N7",
+      "to": "N54",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 45,
+      "points": [
+        [
+          169.45,
+          60.82
+        ],
+        [
+          170.58,
+          89.36
+        ],
+        [
+          168.56,
+          111.12
+        ],
+        [
+          167.99,
+          117.17
+        ],
+        [
+          159.42,
+          136.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_78",
+      "osmWayId": 1516915553,
+      "name": "Dinshaw Wachha Road",
+      "from": "N3",
+      "to": "N62",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.4,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -56.92,
+          -292.04
+        ],
+        [
+          -78.86,
+          -300.76
+        ],
+        [
+          -80.77,
+          -301.51
+        ]
+      ]
+    }
+  ]
+}

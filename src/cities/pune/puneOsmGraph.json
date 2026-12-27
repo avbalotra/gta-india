@@ -1,0 +1,6134 @@
+{
+  "source": "© OpenStreetMap contributors",
+  "license": "ODbL",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "areaName": "Deccan Gymkhana, Pune",
+  "timestamp": "2026-12-27T14:44:51Z",
+  "bbox": {
+    "minLat": 18.5165,
+    "maxLat": 18.5255,
+    "minLon": 73.8365,
+    "maxLon": 73.846
+  },
+  "center": {
+    "lat": 18.521,
+    "lon": 73.84125
+  },
+  "sizeMeters": [
+    1004,
+    1000
+  ],
+  "showcaseEdgeId": "osm_143",
+  "nodes": [
+    {
+      "id": "N1",
+      "x": 127.24,
+      "z": 400.41,
+      "kind": "junction"
+    },
+    {
+      "id": "N2",
+      "x": 199.57,
+      "z": 220.59,
+      "kind": "junction"
+    },
+    {
+      "id": "N118",
+      "x": 65.31,
+      "z": 387.12,
+      "kind": "junction"
+    },
+    {
+      "id": "N111",
+      "x": 198.85,
+      "z": 460.07,
+      "kind": "junction"
+    },
+    {
+      "id": "N3",
+      "x": 218.73,
+      "z": 167.58,
+      "kind": "junction"
+    },
+    {
+      "id": "N27",
+      "x": 123.99,
+      "z": 184.43,
+      "kind": "junction"
+    },
+    {
+      "id": "N138",
+      "x": 257.17,
+      "z": 248.87,
+      "kind": "junction"
+    },
+    {
+      "id": "N117",
+      "x": 43.32,
+      "z": 416.65,
+      "kind": "junction"
+    },
+    {
+      "id": "N131",
+      "x": 35.65,
+      "z": 380.72,
+      "kind": "junction"
+    },
+    {
+      "id": "N110",
+      "x": 283.81,
+      "z": 357.88,
+      "kind": "junction"
+    },
+    {
+      "id": "N112",
+      "x": 183.1,
+      "z": 481.44,
+      "kind": "junction"
+    },
+    {
+      "id": "N4",
+      "x": 260.58,
+      "z": 51.82,
+      "kind": "junction"
+    },
+    {
+      "id": "N137",
+      "x": 289.7,
+      "z": 195.99,
+      "kind": "junction"
+    },
+    {
+      "id": "N28",
+      "x": 75.44,
+      "z": 160.84,
+      "kind": "junction"
+    },
+    {
+      "id": "N106",
+      "x": 92.5,
+      "z": 255.15,
+      "kind": "junction"
+    },
+    {
+      "id": "N129",
+      "x": 75.02,
+      "z": 548.65,
+      "kind": "junction"
+    },
+    {
+      "id": "N66",
+      "x": 38.92,
+      "z": 397.28,
+      "kind": "junction"
+    },
+    {
+      "id": "N33",
+      "x": 22.21,
+      "z": 296.29,
+      "kind": "junction"
+    },
+    {
+      "id": "N109",
+      "x": 390.38,
+      "z": 228.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N17",
+      "x": 329.73,
+      "z": 386.43,
+      "kind": "junction"
+    },
+    {
+      "id": "N113",
+      "x": 122.4,
+      "z": 563.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N150",
+      "x": 195.89,
+      "z": 490.97,
+      "kind": "junction"
+    },
+    {
+      "id": "N52",
+      "x": 315.77,
+      "z": 70.15,
+      "kind": "junction"
+    },
+    {
+      "id": "N29",
+      "x": -5.92,
+      "z": 121.32,
+      "kind": "junction"
+    },
+    {
+      "id": "N136",
+      "x": 91.96,
+      "z": 125.05,
+      "kind": "junction"
+    },
+    {
+      "id": "N139",
+      "x": 118.89,
+      "z": 267.84,
+      "kind": "junction"
+    },
+    {
+      "id": "N140",
+      "x": 71.47,
+      "z": 245.03,
+      "kind": "junction"
+    },
+    {
+      "id": "N67",
+      "x": -15.96,
+      "z": 435.77,
+      "kind": "junction"
+    },
+    {
+      "id": "N34",
+      "x": -38.19,
+      "z": 283.57,
+      "kind": "junction"
+    },
+    {
+      "id": "N24",
+      "x": 4.54,
+      "z": 184.64,
+      "kind": "junction"
+    },
+    {
+      "id": "N59",
+      "x": 458.06,
+      "z": 141.93,
+      "kind": "junction"
+    },
+    {
+      "id": "N114",
+      "x": 442.35,
+      "z": 245.64,
+      "kind": "junction"
+    },
+    {
+      "id": "N115",
+      "x": 364.97,
+      "z": 397.01,
+      "kind": "junction"
+    },
+    {
+      "id": "N170",
+      "x": 304.92,
+      "z": 428.92,
+      "kind": "junction"
+    },
+    {
+      "id": "N151",
+      "x": 207.6,
+      "z": 499.94,
+      "kind": "junction"
+    },
+    {
+      "id": "N153",
+      "x": 165.57,
+      "z": 532.03,
+      "kind": "junction"
+    },
+    {
+      "id": "N51",
+      "x": 330.37,
+      "z": 23.05,
+      "kind": "junction"
+    },
+    {
+      "id": "N61",
+      "x": 379.24,
+      "z": 97.74,
+      "kind": "junction"
+    },
+    {
+      "id": "N132",
+      "x": -14.01,
+      "z": 60.45,
+      "kind": "junction"
+    },
+    {
+      "id": "N166",
+      "x": 59.28,
+      "z": 257.37,
+      "kind": "junction"
+    },
+    {
+      "id": "N104",
+      "x": -32.94,
+      "z": 456.93,
+      "kind": "junction"
+    },
+    {
+      "id": "N125",
+      "x": 28.56,
+      "z": 585.28,
+      "kind": "junction"
+    },
+    {
+      "id": "N69",
+      "x": -125.18,
+      "z": 413.38,
+      "kind": "junction"
+    },
+    {
+      "id": "N31",
+      "x": -133.17,
+      "z": 265.16,
+      "kind": "junction"
+    },
+    {
+      "id": "N65",
+      "x": -55.86,
+      "z": 370.41,
+      "kind": "junction"
+    },
+    {
+      "id": "N23",
+      "x": -49.94,
+      "z": 176.99,
+      "kind": "junction"
+    },
+    {
+      "id": "N60",
+      "x": 409.65,
+      "z": 111.66,
+      "kind": "junction"
+    },
+    {
+      "id": "N57",
+      "x": 494.54,
+      "z": 96.27,
+      "kind": "junction"
+    },
+    {
+      "id": "N116",
+      "x": 468.45,
+      "z": 249.84,
+      "kind": "junction"
+    },
+    {
+      "id": "N171",
+      "x": 381.49,
+      "z": 405.89,
+      "kind": "junction"
+    },
+    {
+      "id": "N18",
+      "x": 296.33,
+      "z": 443.88,
+      "kind": "junction"
+    },
+    {
+      "id": "N85",
+      "x": 335.13,
+      "z": 450.1,
+      "kind": "junction"
+    },
+    {
+      "id": "N152",
+      "x": 234.77,
+      "z": 520.78,
+      "kind": "junction"
+    },
+    {
+      "id": "N154",
+      "x": 185.03,
+      "z": 530.05,
+      "kind": "junction"
+    },
+    {
+      "id": "N50",
+      "x": 346.73,
+      "z": -28.59,
+      "kind": "junction"
+    },
+    {
+      "id": "N58",
+      "x": 439.84,
+      "z": 67.57,
+      "kind": "junction"
+    },
+    {
+      "id": "N6",
+      "x": 276.91,
+      "z": 4.17,
+      "kind": "junction"
+    },
+    {
+      "id": "N144",
+      "x": 358.37,
+      "z": 133.78,
+      "kind": "junction"
+    },
+    {
+      "id": "N86",
+      "x": -18.04,
+      "z": 30.13,
+      "kind": "junction"
+    },
+    {
+      "id": "N159",
+      "x": 72.33,
+      "z": 73.91,
+      "kind": "junction"
+    },
+    {
+      "id": "N68",
+      "x": -113.54,
+      "z": 361.2,
+      "kind": "junction"
+    },
+    {
+      "id": "N70",
+      "x": -131.92,
+      "z": 468.89,
+      "kind": "junction"
+    },
+    {
+      "id": "N30",
+      "x": -147.98,
+      "z": 355.79,
+      "kind": "junction"
+    },
+    {
+      "id": "N32",
+      "x": -120.32,
+      "z": 200.14,
+      "kind": "junction"
+    },
+    {
+      "id": "N35",
+      "x": -216.47,
+      "z": 181.89,
+      "kind": "junction"
+    },
+    {
+      "id": "N169",
+      "x": 25.99,
+      "z": 379.94,
+      "kind": "junction"
+    },
+    {
+      "id": "N22",
+      "x": -111.14,
+      "z": 162.54,
+      "kind": "junction"
+    },
+    {
+      "id": "N62",
+      "x": 525.76,
+      "z": 54.22,
+      "kind": "junction"
+    },
+    {
+      "id": "N19",
+      "x": 262.2,
+      "z": 503.09,
+      "kind": "junction"
+    },
+    {
+      "id": "N84",
+      "x": 266.26,
+      "z": 570.19,
+      "kind": "junction"
+    },
+    {
+      "id": "N49",
+      "x": 374.97,
+      "z": -108.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N64",
+      "x": 407.63,
+      "z": -6.91,
+      "kind": "junction"
+    },
+    {
+      "id": "N7",
+      "x": 291.64,
+      "z": -44.8,
+      "kind": "junction"
+    },
+    {
+      "id": "N63",
+      "x": 471.3,
+      "z": 21.78,
+      "kind": "junction"
+    },
+    {
+      "id": "N5",
+      "x": 263.6,
+      "z": 43,
+      "kind": "junction"
+    },
+    {
+      "id": "N87",
+      "x": -103.35,
+      "z": 38.2,
+      "kind": "junction"
+    },
+    {
+      "id": "N133",
+      "x": -22.43,
+      "z": 0.44,
+      "kind": "junction"
+    },
+    {
+      "id": "N71",
+      "x": -142.8,
+      "z": 557.82,
+      "kind": "junction"
+    },
+    {
+      "id": "N105",
+      "x": -88.95,
+      "z": 474.39,
+      "kind": "junction"
+    },
+    {
+      "id": "N180",
+      "x": -178.95,
+      "z": 350.8,
+      "kind": "junction"
+    },
+    {
+      "id": "N72",
+      "x": -268.8,
+      "z": 169.92,
+      "kind": "junction"
+    },
+    {
+      "id": "N130",
+      "x": 37.37,
+      "z": 389.38,
+      "kind": "junction"
+    },
+    {
+      "id": "N21",
+      "x": -1109.59,
+      "z": 89.1,
+      "kind": "junction"
+    },
+    {
+      "id": "N20",
+      "x": 235.17,
+      "z": 553.58,
+      "kind": "junction"
+    },
+    {
+      "id": "N48",
+      "x": 504.81,
+      "z": -144.56,
+      "kind": "junction"
+    },
+    {
+      "id": "N8",
+      "x": 315.81,
+      "z": -127.16,
+      "kind": "junction"
+    },
+    {
+      "id": "N96",
+      "x": 433.12,
+      "z": -89.52,
+      "kind": "junction"
+    },
+    {
+      "id": "N94",
+      "x": 418.21,
+      "z": -41.2,
+      "kind": "junction"
+    },
+    {
+      "id": "N100",
+      "x": 222.53,
+      "z": -60.4,
+      "kind": "junction"
+    },
+    {
+      "id": "N95",
+      "x": 492.83,
+      "z": -10.88,
+      "kind": "junction"
+    },
+    {
+      "id": "N77",
+      "x": -173.36,
+      "z": 44.95,
+      "kind": "junction"
+    },
+    {
+      "id": "N146",
+      "x": -102.52,
+      "z": 77.18,
+      "kind": "junction"
+    },
+    {
+      "id": "N134",
+      "x": -35.23,
+      "z": -186.08,
+      "kind": "junction"
+    },
+    {
+      "id": "N145",
+      "x": 65.45,
+      "z": -9.39,
+      "kind": "junction"
+    },
+    {
+      "id": "N47",
+      "x": 637.8,
+      "z": -89.13,
+      "kind": "junction"
+    },
+    {
+      "id": "N55",
+      "x": 475.76,
+      "z": -75.53,
+      "kind": "junction"
+    },
+    {
+      "id": "N56",
+      "x": 534.38,
+      "z": -210.22,
+      "kind": "junction"
+    },
+    {
+      "id": "N9",
+      "x": 335.46,
+      "z": -193.26,
+      "kind": "junction"
+    },
+    {
+      "id": "N168",
+      "x": 289.87,
+      "z": -135.82,
+      "kind": "junction"
+    },
+    {
+      "id": "N101",
+      "x": 230.25,
+      "z": -103.84,
+      "kind": "junction"
+    },
+    {
+      "id": "N123",
+      "x": 79.31,
+      "z": -46.58,
+      "kind": "junction"
+    },
+    {
+      "id": "N99",
+      "x": 520.62,
+      "z": -53.02,
+      "kind": "junction"
+    },
+    {
+      "id": "N73",
+      "x": -173.55,
+      "z": 84.74,
+      "kind": "junction"
+    },
+    {
+      "id": "N89",
+      "x": -94.63,
+      "z": 154.99,
+      "kind": "junction"
+    },
+    {
+      "id": "N135",
+      "x": 9.77,
+      "z": -395.74,
+      "kind": "junction"
+    },
+    {
+      "id": "N122",
+      "x": 48.25,
+      "z": -179.3,
+      "kind": "junction"
+    },
+    {
+      "id": "N15",
+      "x": 444.1,
+      "z": -252.73,
+      "kind": "junction"
+    },
+    {
+      "id": "N10",
+      "x": 350.27,
+      "z": -245.86,
+      "kind": "junction"
+    },
+    {
+      "id": "N93",
+      "x": 220.76,
+      "z": -220.48,
+      "kind": "junction"
+    },
+    {
+      "id": "N97",
+      "x": 210.18,
+      "z": -159.78,
+      "kind": "junction"
+    },
+    {
+      "id": "N74",
+      "x": -214.41,
+      "z": 88.54,
+      "kind": "junction"
+    },
+    {
+      "id": "N78",
+      "x": -168.87,
+      "z": 142.36,
+      "kind": "junction"
+    },
+    {
+      "id": "N90",
+      "x": -48.84,
+      "z": 169.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N13",
+      "x": 12.61,
+      "z": -409,
+      "kind": "junction"
+    },
+    {
+      "id": "N54",
+      "x": 151.48,
+      "z": -306.05,
+      "kind": "junction"
+    },
+    {
+      "id": "N53",
+      "x": 132.62,
+      "z": -172.32,
+      "kind": "junction"
+    },
+    {
+      "id": "N14",
+      "x": 489.3,
+      "z": -303.25,
+      "kind": "junction"
+    },
+    {
+      "id": "N121",
+      "x": 289.11,
+      "z": -278.94,
+      "kind": "junction"
+    },
+    {
+      "id": "N98",
+      "x": 235.49,
+      "z": -289.5,
+      "kind": "junction"
+    },
+    {
+      "id": "N164",
+      "x": 197.7,
+      "z": -226.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N167",
+      "x": 152.71,
+      "z": -169.27,
+      "kind": "junction"
+    },
+    {
+      "id": "N75",
+      "x": -238.09,
+      "z": 92.43,
+      "kind": "junction"
+    },
+    {
+      "id": "N88",
+      "x": -213.12,
+      "z": 134.84,
+      "kind": "junction"
+    },
+    {
+      "id": "N141",
+      "x": -49.93,
+      "z": 83.04,
+      "kind": "junction"
+    },
+    {
+      "id": "N12",
+      "x": 169.13,
+      "z": -381.27,
+      "kind": "junction"
+    },
+    {
+      "id": "N91",
+      "x": 16.23,
+      "z": -425.55,
+      "kind": "junction"
+    },
+    {
+      "id": "N119",
+      "x": 214.68,
+      "z": -293.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N124",
+      "x": 277.45,
+      "z": -357.6,
+      "kind": "junction"
+    },
+    {
+      "id": "N176",
+      "x": 501.89,
+      "z": -298.1,
+      "kind": "junction"
+    },
+    {
+      "id": "N172",
+      "x": 81.74,
+      "z": -110.41,
+      "kind": "junction"
+    },
+    {
+      "id": "N76",
+      "x": -238.46,
+      "z": 130.53,
+      "kind": "junction"
+    },
+    {
+      "id": "N162",
+      "x": -259.35,
+      "z": 88.5,
+      "kind": "junction"
+    },
+    {
+      "id": "N11",
+      "x": 226.55,
+      "z": -368.65,
+      "kind": "junction"
+    },
+    {
+      "id": "N107",
+      "x": 180.33,
+      "z": -428.71,
+      "kind": "junction"
+    },
+    {
+      "id": "N92",
+      "x": -111.03,
+      "z": -438.06,
+      "kind": "junction"
+    },
+    {
+      "id": "N149",
+      "x": 32.69,
+      "z": -486.98,
+      "kind": "junction"
+    },
+    {
+      "id": "N120",
+      "x": 223.62,
+      "z": -333.98,
+      "kind": "junction"
+    },
+    {
+      "id": "N46",
+      "x": 236.32,
+      "z": -417.8,
+      "kind": "junction"
+    },
+    {
+      "id": "N127",
+      "x": 162.84,
+      "z": -432.67,
+      "kind": "junction"
+    },
+    {
+      "id": "N173",
+      "x": 98.51,
+      "z": -654,
+      "kind": "junction"
+    },
+    {
+      "id": "N45",
+      "x": 245.63,
+      "z": -464.64,
+      "kind": "junction"
+    },
+    {
+      "id": "N128",
+      "x": 200.13,
+      "z": -626.55,
+      "kind": "junction"
+    },
+    {
+      "id": "N44",
+      "x": 274.26,
+      "z": -608.72,
+      "kind": "junction"
+    },
+    {
+      "id": "N163",
+      "x": 300.18,
+      "z": -455.88,
+      "kind": "junction"
+    }
+  ],
+  "edges": [
+    {
+      "id": "osm_1",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N1",
+      "to": "N2",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          127.24,
+          400.41
+        ],
+        [
+          128.65,
+          394.94
+        ],
+        [
+          139.41,
+          353.52
+        ],
+        [
+          153.21,
+          318.24
+        ],
+        [
+          158.85,
+          305.07
+        ],
+        [
+          165.22,
+          288.76
+        ],
+        [
+          171.98,
+          275.35
+        ],
+        [
+          177.57,
+          264.24
+        ],
+        [
+          199.57,
+          220.59
+        ]
+      ]
+    },
+    {
+      "id": "osm_2",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N2",
+      "to": "N3",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          199.57,
+          220.59
+        ],
+        [
+          214.93,
+          178.11
+        ],
+        [
+          218.73,
+          167.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_3",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N3",
+      "to": "N4",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          218.73,
+          167.58
+        ],
+        [
+          222.91,
+          156.03
+        ],
+        [
+          230.4,
+          135.32
+        ],
+        [
+          235.05,
+          122.7
+        ],
+        [
+          241.07,
+          106.45
+        ],
+        [
+          245.5,
+          94.04
+        ],
+        [
+          250.11,
+          81.14
+        ],
+        [
+          260.58,
+          51.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_5",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N5",
+      "to": "N6",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          263.6,
+          43
+        ],
+        [
+          275.9,
+          7.13
+        ],
+        [
+          276.91,
+          4.17
+        ]
+      ]
+    },
+    {
+      "id": "osm_6",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N6",
+      "to": "N7",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          276.91,
+          4.17
+        ],
+        [
+          281.55,
+          -10.77
+        ],
+        [
+          283.53,
+          -17.48
+        ],
+        [
+          291.64,
+          -44.8
+        ]
+      ]
+    },
+    {
+      "id": "osm_7",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N7",
+      "to": "N8",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          291.64,
+          -44.8
+        ],
+        [
+          303.29,
+          -84.51
+        ],
+        [
+          308.07,
+          -100.8
+        ],
+        [
+          315.81,
+          -127.16
+        ]
+      ]
+    },
+    {
+      "id": "osm_8",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N8",
+      "to": "N9",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          315.81,
+          -127.16
+        ],
+        [
+          335.46,
+          -193.26
+        ]
+      ]
+    },
+    {
+      "id": "osm_9",
+      "osmWayId": 22840963,
+      "name": "Apte Path",
+      "from": "N9",
+      "to": "N10",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          335.46,
+          -193.26
+        ],
+        [
+          350.27,
+          -245.86
+        ]
+      ]
+    },
+    {
+      "id": "osm_10",
+      "osmWayId": 22841184,
+      "name": "Ghole Road",
+      "from": "N11",
+      "to": "N12",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          226.55,
+          -368.65
+        ],
+        [
+          212.5,
+          -371.74
+        ],
+        [
+          204.22,
+          -373.56
+        ],
+        [
+          169.13,
+          -381.27
+        ]
+      ]
+    },
+    {
+      "id": "osm_11",
+      "osmWayId": 22841184,
+      "name": "Ghole Road",
+      "from": "N12",
+      "to": "N13",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          169.13,
+          -381.27
+        ],
+        [
+          132.12,
+          -387.83
+        ],
+        [
+          103.01,
+          -392.99
+        ],
+        [
+          87.3,
+          -395.77
+        ],
+        [
+          49.64,
+          -402.45
+        ],
+        [
+          12.61,
+          -409
+        ]
+      ]
+    },
+    {
+      "id": "osm_12",
+      "osmWayId": 22841242,
+      "name": "Deccan Link Rd",
+      "from": "N14",
+      "to": "N15",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          489.3,
+          -303.25
+        ],
+        [
+          481.88,
+          -289.97
+        ],
+        [
+          472.53,
+          -277.93
+        ],
+        [
+          470.26,
+          -275.63
+        ],
+        [
+          459.82,
+          -264.54
+        ],
+        [
+          447.14,
+          -254.66
+        ],
+        [
+          444.1,
+          -252.73
+        ]
+      ]
+    },
+    {
+      "id": "osm_13",
+      "osmWayId": 22841242,
+      "name": "Deccan Link Rd",
+      "from": "N15",
+      "to": "N10",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          444.1,
+          -252.73
+        ],
+        [
+          434.13,
+          -246.36
+        ],
+        [
+          417.27,
+          -241.8
+        ],
+        [
+          399.16,
+          -239.76
+        ],
+        [
+          389.74,
+          -240.1
+        ],
+        [
+          373.34,
+          -240.7
+        ],
+        [
+          350.27,
+          -245.86
+        ]
+      ]
+    },
+    {
+      "id": "osm_15",
+      "osmWayId": 53759184,
+      "name": "Deccan Lane",
+      "from": "N18",
+      "to": "N19",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          296.33,
+          443.88
+        ],
+        [
+          272.31,
+          485.67
+        ],
+        [
+          262.2,
+          503.09
+        ]
+      ]
+    },
+    {
+      "id": "osm_16",
+      "osmWayId": 53759184,
+      "name": "Deccan Lane",
+      "from": "N19",
+      "to": "N20",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          262.2,
+          503.09
+        ],
+        [
+          249.64,
+          524.73
+        ],
+        [
+          237.2,
+          550.04
+        ],
+        [
+          235.17,
+          553.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_17",
+      "osmWayId": 60993711,
+      "name": "Gopal Ganesh Agarkar Path",
+      "from": "N21",
+      "to": "N22",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -1109.59,
+          89.1
+        ],
+        [
+          -1045.09,
+          89.73
+        ],
+        [
+          -1033.74,
+          89.81
+        ],
+        [
+          -996.84,
+          90.08
+        ],
+        [
+          -981.14,
+          90.2
+        ],
+        [
+          -975.35,
+          90.26
+        ],
+        [
+          -943.44,
+          90.62
+        ],
+        [
+          -916.65,
+          91.83
+        ],
+        [
+          -896.79,
+          93.25
+        ],
+        [
+          -887.15,
+          93.81
+        ],
+        [
+          -822.18,
+          98.66
+        ],
+        [
+          -818.7,
+          98.92
+        ],
+        [
+          -774.55,
+          102.22
+        ],
+        [
+          -768.37,
+          102.69
+        ],
+        [
+          -745.35,
+          104.88
+        ],
+        [
+          -732.43,
+          107.28
+        ],
+        [
+          -724.21,
+          108.8
+        ],
+        [
+          -712.99,
+          111.88
+        ],
+        [
+          -703.08,
+          114.59
+        ],
+        [
+          -703.07,
+          113.98
+        ],
+        [
+          -691.92,
+          118.75
+        ],
+        [
+          -687.57,
+          120.36
+        ],
+        [
+          -678.63,
+          123.68
+        ],
+        [
+          -652.32,
+          133.72
+        ],
+        [
+          -633.75,
+          140.81
+        ],
+        [
+          -628.22,
+          142.91
+        ],
+        [
+          -619.6,
+          146.21
+        ],
+        [
+          -609.57,
+          150.03
+        ],
+        [
+          -552.12,
+          171.94
+        ],
+        [
+          -522.6,
+          183.2
+        ],
+        [
+          -502.09,
+          189.2
+        ],
+        [
+          -480.75,
+          192.09
+        ],
+        [
+          -460.64,
+          191.27
+        ],
+        [
+          -440.96,
+          188.17
+        ],
+        [
+          -422.94,
+          182.38
+        ],
+        [
+          -404.49,
+          174.52
+        ],
+        [
+          -379.84,
+          160.26
+        ],
+        [
+          -369.69,
+          150.55
+        ],
+        [
+          -361.6,
+          139.81
+        ],
+        [
+          -352.9,
+          131.33
+        ],
+        [
+          -344.82,
+          126.37
+        ],
+        [
+          -334.25,
+          123.48
+        ],
+        [
+          -325.14,
+          123.68
+        ],
+        [
+          -315.22,
+          125.46
+        ],
+        [
+          -309.44,
+          126.49
+        ],
+        [
+          -299.34,
+          128.3
+        ],
+        [
+          -247.33,
+          137.62
+        ],
+        [
+          -111.14,
+          162.54
+        ]
+      ]
+    },
+    {
+      "id": "osm_18",
+      "osmWayId": 60993711,
+      "name": "Gopal Ganesh Agarkar Path",
+      "from": "N22",
+      "to": "N23",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -111.14,
+          162.54
+        ],
+        [
+          -49.94,
+          176.99
+        ]
+      ]
+    },
+    {
+      "id": "osm_19",
+      "osmWayId": 60993711,
+      "name": "Gopal Ganesh Agarkar Path",
+      "from": "N23",
+      "to": "N24",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -49.94,
+          176.99
+        ],
+        [
+          -17.48,
+          184.66
+        ],
+        [
+          -6.5,
+          185.9
+        ],
+        [
+          4.54,
+          184.64
+        ]
+      ]
+    },
+    {
+      "id": "osm_21",
+      "osmWayId": 69732058,
+      "name": "Sudhabhau Kelkar Path",
+      "from": "N2",
+      "to": "N27",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          199.57,
+          220.59
+        ],
+        [
+          123.99,
+          184.43
+        ]
+      ]
+    },
+    {
+      "id": "osm_22",
+      "osmWayId": 69732058,
+      "name": "Sudhabhau Kelkar Path",
+      "from": "N27",
+      "to": "N28",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          123.99,
+          184.43
+        ],
+        [
+          75.44,
+          160.84
+        ]
+      ]
+    },
+    {
+      "id": "osm_23",
+      "osmWayId": 69732058,
+      "name": "Sudhabhau Kelkar Path",
+      "from": "N28",
+      "to": "N29",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          75.44,
+          160.84
+        ],
+        [
+          -5.92,
+          121.32
+        ]
+      ]
+    },
+    {
+      "id": "osm_24",
+      "osmWayId": 69732124,
+      "name": "Lane 3",
+      "from": "N30",
+      "to": "N31",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -147.98,
+          355.79
+        ],
+        [
+          -133.17,
+          265.16
+        ]
+      ]
+    },
+    {
+      "id": "osm_25",
+      "osmWayId": 69732124,
+      "name": "Lane 3",
+      "from": "N31",
+      "to": "N32",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -133.17,
+          265.16
+        ],
+        [
+          -126.41,
+          230.98
+        ],
+        [
+          -125.32,
+          225.46
+        ],
+        [
+          -120.32,
+          200.14
+        ]
+      ]
+    },
+    {
+      "id": "osm_26",
+      "osmWayId": 69732124,
+      "name": "Lane 3",
+      "from": "N32",
+      "to": "N22",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -120.32,
+          200.14
+        ],
+        [
+          -111.14,
+          162.54
+        ]
+      ]
+    },
+    {
+      "id": "osm_27",
+      "osmWayId": 69732130,
+      "name": "Deccan Lane",
+      "from": "N33",
+      "to": "N34",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          22.21,
+          296.29
+        ],
+        [
+          11.13,
+          293.96
+        ],
+        [
+          -38.19,
+          283.57
+        ]
+      ]
+    },
+    {
+      "id": "osm_28",
+      "osmWayId": 69732130,
+      "name": "Deccan Lane",
+      "from": "N34",
+      "to": "N31",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -38.19,
+          283.57
+        ],
+        [
+          -133.17,
+          265.16
+        ]
+      ]
+    },
+    {
+      "id": "osm_29",
+      "osmWayId": 69732130,
+      "name": "Deccan Lane",
+      "from": "N31",
+      "to": "N35",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -133.17,
+          265.16
+        ],
+        [
+          -222.03,
+          246.64
+        ],
+        [
+          -224.15,
+          245.01
+        ],
+        [
+          -225.28,
+          243.25
+        ],
+        [
+          -226.47,
+          240.61
+        ],
+        [
+          -227.1,
+          238.14
+        ],
+        [
+          -216.47,
+          181.89
+        ]
+      ]
+    },
+    {
+      "id": "osm_36",
+      "osmWayId": 106359188,
+      "name": "Dattatray Dhondiba Thopte Path",
+      "from": "N44",
+      "to": "N45",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          274.26,
+          -608.72
+        ],
+        [
+          260.13,
+          -537.62
+        ],
+        [
+          254.87,
+          -511.17
+        ],
+        [
+          245.63,
+          -464.64
+        ]
+      ]
+    },
+    {
+      "id": "osm_37",
+      "osmWayId": 106359188,
+      "name": "Dattatray Dhondiba Thopte Path",
+      "from": "N45",
+      "to": "N46",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          245.63,
+          -464.64
+        ],
+        [
+          236.32,
+          -417.8
+        ]
+      ]
+    },
+    {
+      "id": "osm_38",
+      "osmWayId": 106359188,
+      "name": "Dattatray Dhondiba Thopte Path",
+      "from": "N46",
+      "to": "N11",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          236.32,
+          -417.8
+        ],
+        [
+          232.48,
+          -398.48
+        ],
+        [
+          226.55,
+          -368.65
+        ]
+      ]
+    },
+    {
+      "id": "osm_39",
+      "osmWayId": 106359212,
+      "name": "Deccan Lane",
+      "from": "N47",
+      "to": "N48",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          637.8,
+          -89.13
+        ],
+        [
+          625.55,
+          -94.23
+        ],
+        [
+          504.81,
+          -144.56
+        ]
+      ]
+    },
+    {
+      "id": "osm_40",
+      "osmWayId": 106359212,
+      "name": "Deccan Lane",
+      "from": "N48",
+      "to": "N49",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          504.81,
+          -144.56
+        ],
+        [
+          441.42,
+          -168.34
+        ],
+        [
+          413.24,
+          -175.55
+        ],
+        [
+          404.7,
+          -174.77
+        ],
+        [
+          399.8,
+          -172.59
+        ],
+        [
+          396.25,
+          -167.18
+        ],
+        [
+          374.97,
+          -108.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_41",
+      "osmWayId": 106359212,
+      "name": "Deccan Lane",
+      "from": "N49",
+      "to": "N50",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          374.97,
+          -108.6
+        ],
+        [
+          369.88,
+          -98.82
+        ],
+        [
+          346.73,
+          -28.59
+        ]
+      ]
+    },
+    {
+      "id": "osm_42",
+      "osmWayId": 106359212,
+      "name": "Deccan Lane",
+      "from": "N50",
+      "to": "N51",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          346.73,
+          -28.59
+        ],
+        [
+          330.37,
+          23.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_43",
+      "osmWayId": 106359212,
+      "name": "Deccan Lane",
+      "from": "N51",
+      "to": "N52",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          330.37,
+          23.05
+        ],
+        [
+          315.77,
+          70.15
+        ]
+      ]
+    },
+    {
+      "id": "osm_44",
+      "osmWayId": 106359270,
+      "name": "G. H. Patil Path",
+      "from": "N53",
+      "to": "N54",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          132.62,
+          -172.32
+        ],
+        [
+          151.48,
+          -306.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_45",
+      "osmWayId": 106359270,
+      "name": "G. H. Patil Path",
+      "from": "N54",
+      "to": "N12",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          151.48,
+          -306.05
+        ],
+        [
+          169.13,
+          -381.27
+        ]
+      ]
+    },
+    {
+      "id": "osm_46",
+      "osmWayId": 106359293,
+      "name": "Deccan Link Rd",
+      "from": "N55",
+      "to": "N48",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          475.76,
+          -75.53
+        ],
+        [
+          504.81,
+          -144.56
+        ]
+      ]
+    },
+    {
+      "id": "osm_47",
+      "osmWayId": 106359293,
+      "name": "Deccan Link Rd",
+      "from": "N48",
+      "to": "N56",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          504.81,
+          -144.56
+        ],
+        [
+          531.98,
+          -205.48
+        ],
+        [
+          534.38,
+          -210.22
+        ]
+      ]
+    },
+    {
+      "id": "osm_48",
+      "osmWayId": 106359446,
+      "name": "Rambhau Palshikar Path",
+      "from": "N57",
+      "to": "N58",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          494.54,
+          96.27
+        ],
+        [
+          485.44,
+          91.5
+        ],
+        [
+          439.84,
+          67.57
+        ]
+      ]
+    },
+    {
+      "id": "osm_49",
+      "osmWayId": 106359446,
+      "name": "Rambhau Palshikar Path",
+      "from": "N58",
+      "to": "N51",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          439.84,
+          67.57
+        ],
+        [
+          330.37,
+          23.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_50",
+      "osmWayId": 106359446,
+      "name": "Rambhau Palshikar Path",
+      "from": "N51",
+      "to": "N6",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          330.37,
+          23.05
+        ],
+        [
+          276.91,
+          4.17
+        ]
+      ]
+    },
+    {
+      "id": "osm_51",
+      "osmWayId": 106359461,
+      "name": "Bapusaheb Gupte Path",
+      "from": "N59",
+      "to": "N60",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          458.06,
+          141.93
+        ],
+        [
+          447.52,
+          135.34
+        ],
+        [
+          424.7,
+          121.07
+        ],
+        [
+          409.65,
+          111.66
+        ]
+      ]
+    },
+    {
+      "id": "osm_52",
+      "osmWayId": 106359461,
+      "name": "Bapusaheb Gupte Path",
+      "from": "N60",
+      "to": "N61",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          409.65,
+          111.66
+        ],
+        [
+          379.24,
+          97.74
+        ]
+      ]
+    },
+    {
+      "id": "osm_53",
+      "osmWayId": 106359461,
+      "name": "Bapusaheb Gupte Path",
+      "from": "N61",
+      "to": "N52",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          379.24,
+          97.74
+        ],
+        [
+          370.86,
+          94.1
+        ],
+        [
+          361.06,
+          89.84
+        ],
+        [
+          355.68,
+          87.49
+        ],
+        [
+          353.38,
+          86.49
+        ],
+        [
+          315.77,
+          70.15
+        ]
+      ]
+    },
+    {
+      "id": "osm_54",
+      "osmWayId": 106359461,
+      "name": "Bapusaheb Gupte Path",
+      "from": "N52",
+      "to": "N4",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          315.77,
+          70.15
+        ],
+        [
+          289.39,
+          61.39
+        ],
+        [
+          260.58,
+          51.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_55",
+      "osmWayId": 106359495,
+      "name": "Shirole Road",
+      "from": "N62",
+      "to": "N63",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          525.76,
+          54.22
+        ],
+        [
+          516.88,
+          48.93
+        ],
+        [
+          471.3,
+          21.78
+        ]
+      ]
+    },
+    {
+      "id": "osm_56",
+      "osmWayId": 106359495,
+      "name": "Shirole Road",
+      "from": "N63",
+      "to": "N64",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          471.3,
+          21.78
+        ],
+        [
+          407.63,
+          -6.91
+        ]
+      ]
+    },
+    {
+      "id": "osm_57",
+      "osmWayId": 106359495,
+      "name": "Shirole Road",
+      "from": "N64",
+      "to": "N50",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          407.63,
+          -6.91
+        ],
+        [
+          346.73,
+          -28.59
+        ]
+      ]
+    },
+    {
+      "id": "osm_58",
+      "osmWayId": 106359495,
+      "name": "Shirole Road",
+      "from": "N50",
+      "to": "N7",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          346.73,
+          -28.59
+        ],
+        [
+          291.64,
+          -44.8
+        ]
+      ]
+    },
+    {
+      "id": "osm_59",
+      "osmWayId": 140046965,
+      "name": "Deccan Lane",
+      "from": "N65",
+      "to": "N34",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -55.86,
+          370.41
+        ],
+        [
+          -53.47,
+          358.61
+        ],
+        [
+          -38.19,
+          283.57
+        ]
+      ]
+    },
+    {
+      "id": "osm_60",
+      "osmWayId": 202299530,
+      "name": "Cafe Goodluck Road",
+      "from": "N66",
+      "to": "N67",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          38.92,
+          397.28
+        ],
+        [
+          23.17,
+          402.35
+        ],
+        [
+          15.99,
+          406.5
+        ],
+        [
+          -15.96,
+          435.77
+        ]
+      ]
+    },
+    {
+      "id": "osm_61",
+      "osmWayId": 202299531,
+      "name": "D. B. Deodhar Path",
+      "from": "N68",
+      "to": "N69",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -113.54,
+          361.2
+        ],
+        [
+          -125.18,
+          413.38
+        ]
+      ]
+    },
+    {
+      "id": "osm_62",
+      "osmWayId": 202299531,
+      "name": "D. B. Deodhar Path",
+      "from": "N69",
+      "to": "N70",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -125.18,
+          413.38
+        ],
+        [
+          -131.92,
+          468.89
+        ]
+      ]
+    },
+    {
+      "id": "osm_63",
+      "osmWayId": 202299531,
+      "name": "D. B. Deodhar Path",
+      "from": "N70",
+      "to": "N71",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -131.92,
+          468.89
+        ],
+        [
+          -139,
+          527.24
+        ],
+        [
+          -142.8,
+          557.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_64",
+      "osmWayId": 209063082,
+      "name": "Deccan Lane",
+      "from": "N72",
+      "to": "N35",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -268.8,
+          169.92
+        ],
+        [
+          -216.47,
+          181.89
+        ]
+      ]
+    },
+    {
+      "id": "osm_65",
+      "osmWayId": 209063082,
+      "name": "Deccan Lane",
+      "from": "N35",
+      "to": "N32",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -216.47,
+          181.89
+        ],
+        [
+          -120.32,
+          200.14
+        ]
+      ]
+    },
+    {
+      "id": "osm_66",
+      "osmWayId": 209063106,
+      "name": "Deccan Lane",
+      "from": "N73",
+      "to": "N74",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -173.55,
+          84.74
+        ],
+        [
+          -214.41,
+          88.54
+        ]
+      ]
+    },
+    {
+      "id": "osm_67",
+      "osmWayId": 209063106,
+      "name": "Deccan Lane",
+      "from": "N74",
+      "to": "N75",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -214.41,
+          88.54
+        ],
+        [
+          -234.39,
+          90.4
+        ],
+        [
+          -236.33,
+          91.1
+        ],
+        [
+          -238.09,
+          92.43
+        ]
+      ]
+    },
+    {
+      "id": "osm_68",
+      "osmWayId": 209063106,
+      "name": "Deccan Lane",
+      "from": "N75",
+      "to": "N76",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -238.09,
+          92.43
+        ],
+        [
+          -239.5,
+          93.87
+        ],
+        [
+          -240.46,
+          95.6
+        ],
+        [
+          -238.46,
+          130.53
+        ]
+      ]
+    },
+    {
+      "id": "osm_69",
+      "osmWayId": 209063115,
+      "name": "Keshav Ramchandra Kanitkar Path",
+      "from": "N77",
+      "to": "N73",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -173.36,
+          44.95
+        ],
+        [
+          -174.91,
+          47.6
+        ],
+        [
+          -175.58,
+          50.44
+        ],
+        [
+          -173.55,
+          84.74
+        ]
+      ]
+    },
+    {
+      "id": "osm_70",
+      "osmWayId": 209063115,
+      "name": "Keshav Ramchandra Kanitkar Path",
+      "from": "N73",
+      "to": "N78",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -173.55,
+          84.74
+        ],
+        [
+          -168.87,
+          142.36
+        ]
+      ]
+    },
+    {
+      "id": "osm_75",
+      "osmWayId": 209063133,
+      "name": "Deccan Lane",
+      "from": "N84",
+      "to": "N85",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          266.26,
+          570.19
+        ],
+        [
+          335.63,
+          461.48
+        ],
+        [
+          337.12,
+          457.12
+        ],
+        [
+          337.23,
+          453.87
+        ],
+        [
+          335.13,
+          450.1
+        ]
+      ]
+    },
+    {
+      "id": "osm_76",
+      "osmWayId": 209063149,
+      "name": "Keshav Ramchandra Kanitkar Path",
+      "from": "N86",
+      "to": "N87",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -18.04,
+          30.13
+        ],
+        [
+          -53.73,
+          33.51
+        ],
+        [
+          -103.35,
+          38.2
+        ]
+      ]
+    },
+    {
+      "id": "osm_77",
+      "osmWayId": 209063159,
+      "name": "V. D. Ghate Path",
+      "from": "N76",
+      "to": "N88",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -238.46,
+          130.53
+        ],
+        [
+          -213.12,
+          134.84
+        ]
+      ]
+    },
+    {
+      "id": "osm_78",
+      "osmWayId": 209063159,
+      "name": "V. D. Ghate Path",
+      "from": "N88",
+      "to": "N78",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -213.12,
+          134.84
+        ],
+        [
+          -168.87,
+          142.36
+        ]
+      ]
+    },
+    {
+      "id": "osm_79",
+      "osmWayId": 209063159,
+      "name": "V. D. Ghate Path",
+      "from": "N78",
+      "to": "N89",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -168.87,
+          142.36
+        ],
+        [
+          -94.63,
+          154.99
+        ]
+      ]
+    },
+    {
+      "id": "osm_80",
+      "osmWayId": 209063159,
+      "name": "V. D. Ghate Path",
+      "from": "N89",
+      "to": "N90",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -94.63,
+          154.99
+        ],
+        [
+          -51.62,
+          166.75
+        ],
+        [
+          -48.84,
+          169.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_82",
+      "osmWayId": 210212219,
+      "name": "Bhikoba Bhivaji Gajmal Path",
+      "from": "N91",
+      "to": "N92",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          16.23,
+          -425.55
+        ],
+        [
+          -97.57,
+          -434.67
+        ],
+        [
+          -111.03,
+          -438.06
+        ]
+      ]
+    },
+    {
+      "id": "osm_83",
+      "osmWayId": 211082530,
+      "name": "Baburao Bapuji Shelke Path",
+      "from": "N93",
+      "to": "N9",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          220.76,
+          -220.48
+        ],
+        [
+          258.54,
+          -211.51
+        ],
+        [
+          260.97,
+          -210.93
+        ],
+        [
+          335.46,
+          -193.26
+        ]
+      ]
+    },
+    {
+      "id": "osm_84",
+      "osmWayId": 211082531,
+      "name": "Deccan Lane",
+      "from": "N94",
+      "to": "N95",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          418.21,
+          -41.2
+        ],
+        [
+          492.83,
+          -10.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_85",
+      "osmWayId": 211082549,
+      "name": "Deccan Lane",
+      "from": "N64",
+      "to": "N94",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          407.63,
+          -6.91
+        ],
+        [
+          418.21,
+          -41.2
+        ]
+      ]
+    },
+    {
+      "id": "osm_86",
+      "osmWayId": 211082549,
+      "name": "Deccan Lane",
+      "from": "N94",
+      "to": "N96",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          418.21,
+          -41.2
+        ],
+        [
+          433.12,
+          -89.52
+        ]
+      ]
+    },
+    {
+      "id": "osm_87",
+      "osmWayId": 211082556,
+      "name": "Deccan Lane",
+      "from": "N97",
+      "to": "N93",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          210.18,
+          -159.78
+        ],
+        [
+          220.76,
+          -220.48
+        ]
+      ]
+    },
+    {
+      "id": "osm_88",
+      "osmWayId": 211082556,
+      "name": "Deccan Lane",
+      "from": "N93",
+      "to": "N98",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          220.76,
+          -220.48
+        ],
+        [
+          235.49,
+          -289.5
+        ]
+      ]
+    },
+    {
+      "id": "osm_89",
+      "osmWayId": 211082557,
+      "name": "Deccan Lane",
+      "from": "N63",
+      "to": "N95",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          471.3,
+          21.78
+        ],
+        [
+          492.83,
+          -10.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_90",
+      "osmWayId": 211082557,
+      "name": "Deccan Lane",
+      "from": "N95",
+      "to": "N99",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          492.83,
+          -10.88
+        ],
+        [
+          520.62,
+          -53.02
+        ]
+      ]
+    },
+    {
+      "id": "osm_91",
+      "osmWayId": 211082559,
+      "name": "Deccan Lane",
+      "from": "N100",
+      "to": "N101",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          222.53,
+          -60.4
+        ],
+        [
+          230.25,
+          -103.84
+        ]
+      ]
+    },
+    {
+      "id": "osm_96",
+      "osmWayId": 215732231,
+      "name": "Deccan Lane",
+      "from": "N104",
+      "to": "N67",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -32.94,
+          456.93
+        ],
+        [
+          -15.96,
+          435.77
+        ]
+      ]
+    },
+    {
+      "id": "osm_97",
+      "osmWayId": 215732248,
+      "name": "Deccan Lane",
+      "from": "N70",
+      "to": "N105",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -131.92,
+          468.89
+        ],
+        [
+          -88.95,
+          474.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_98",
+      "osmWayId": 215732257,
+      "name": "Vivek Ghatpande Marg",
+      "from": "N106",
+      "to": "N27",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          92.5,
+          255.15
+        ],
+        [
+          123.99,
+          184.43
+        ]
+      ]
+    },
+    {
+      "id": "osm_99",
+      "osmWayId": 215732271,
+      "name": "Deccan Lane",
+      "from": "N46",
+      "to": "N107",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          236.32,
+          -417.8
+        ],
+        [
+          208.06,
+          -423.31
+        ],
+        [
+          180.33,
+          -428.71
+        ]
+      ]
+    },
+    {
+      "id": "osm_100",
+      "osmWayId": 215732283,
+      "name": "Deccan Lane",
+      "from": "N60",
+      "to": "N58",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          409.65,
+          111.66
+        ],
+        [
+          439.84,
+          67.57
+        ]
+      ]
+    },
+    {
+      "id": "osm_101",
+      "osmWayId": 215732283,
+      "name": "Deccan Lane",
+      "from": "N58",
+      "to": "N63",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          439.84,
+          67.57
+        ],
+        [
+          471.3,
+          21.78
+        ]
+      ]
+    },
+    {
+      "id": "osm_104",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N62",
+      "to": "N57",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          525.76,
+          54.22
+        ],
+        [
+          522.74,
+          58.29
+        ],
+        [
+          498.43,
+          91.03
+        ],
+        [
+          494.54,
+          96.27
+        ]
+      ]
+    },
+    {
+      "id": "osm_105",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N57",
+      "to": "N59",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          494.54,
+          96.27
+        ],
+        [
+          474.44,
+          121.42
+        ],
+        [
+          458.06,
+          141.93
+        ]
+      ]
+    },
+    {
+      "id": "osm_106",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N59",
+      "to": "N109",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          458.06,
+          141.93
+        ],
+        [
+          453.23,
+          148.13
+        ],
+        [
+          449.99,
+          152.29
+        ],
+        [
+          420.45,
+          190.28
+        ],
+        [
+          419.04,
+          192.08
+        ],
+        [
+          404.03,
+          211.41
+        ],
+        [
+          402.29,
+          213.61
+        ],
+        [
+          390.38,
+          228.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_107",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N109",
+      "to": "N110",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          390.38,
+          228.6
+        ],
+        [
+          382.93,
+          237.86
+        ],
+        [
+          344.79,
+          285.27
+        ],
+        [
+          338.37,
+          293.24
+        ],
+        [
+          325.72,
+          308.23
+        ],
+        [
+          308.22,
+          328.95
+        ],
+        [
+          296.65,
+          342.66
+        ],
+        [
+          283.81,
+          357.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_108",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N110",
+      "to": "N111",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          283.81,
+          357.88
+        ],
+        [
+          276.59,
+          366.27
+        ],
+        [
+          225.97,
+          425.21
+        ],
+        [
+          218.7,
+          433.67
+        ],
+        [
+          214.24,
+          439.62
+        ],
+        [
+          205.71,
+          450.97
+        ],
+        [
+          198.85,
+          460.07
+        ]
+      ]
+    },
+    {
+      "id": "osm_109",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N111",
+      "to": "N112",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          198.85,
+          460.07
+        ],
+        [
+          183.1,
+          481.44
+        ]
+      ]
+    },
+    {
+      "id": "osm_110",
+      "osmWayId": 217431357,
+      "name": "Jangli Maharaj Path",
+      "from": "N112",
+      "to": "N113",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 3,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          183.1,
+          481.44
+        ],
+        [
+          168.66,
+          500.49
+        ],
+        [
+          149.64,
+          525.57
+        ],
+        [
+          145.53,
+          531.49
+        ],
+        [
+          138.97,
+          540.01
+        ],
+        [
+          127.77,
+          555.18
+        ],
+        [
+          122.4,
+          563.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_111",
+      "osmWayId": 217431380,
+      "name": "Deccan Lane",
+      "from": "N114",
+      "to": "N115",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          442.35,
+          245.64
+        ],
+        [
+          423.47,
+          280.2
+        ],
+        [
+          407.6,
+          313.88
+        ],
+        [
+          395.18,
+          339.73
+        ],
+        [
+          364.97,
+          397.01
+        ]
+      ]
+    },
+    {
+      "id": "osm_112",
+      "osmWayId": 217431381,
+      "name": "Deccan Lane",
+      "from": "N17",
+      "to": "N115",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          329.73,
+          386.43
+        ],
+        [
+          332.68,
+          384.58
+        ],
+        [
+          336.09,
+          384.04
+        ],
+        [
+          340.28,
+          385.32
+        ],
+        [
+          364.97,
+          397.01
+        ]
+      ]
+    },
+    {
+      "id": "osm_113",
+      "osmWayId": 217431384,
+      "name": "Deccan Lane",
+      "from": "N109",
+      "to": "N114",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          390.38,
+          228.6
+        ],
+        [
+          401.6,
+          237.26
+        ],
+        [
+          411.35,
+          242.07
+        ],
+        [
+          423.51,
+          244.64
+        ],
+        [
+          431.35,
+          245.73
+        ],
+        [
+          442.35,
+          245.64
+        ]
+      ]
+    },
+    {
+      "id": "osm_114",
+      "osmWayId": 217431384,
+      "name": "Deccan Lane",
+      "from": "N114",
+      "to": "N116",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          442.35,
+          245.64
+        ],
+        [
+          448.78,
+          243.71
+        ],
+        [
+          456.01,
+          244.35
+        ],
+        [
+          468.45,
+          249.84
+        ]
+      ]
+    },
+    {
+      "id": "osm_115",
+      "osmWayId": 218110075,
+      "name": "Narubhau Limaye Path",
+      "from": "N117",
+      "to": "N118",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          43.32,
+          416.65
+        ],
+        [
+          47.38,
+          403.05
+        ],
+        [
+          50.36,
+          397.61
+        ],
+        [
+          51.78,
+          395.02
+        ],
+        [
+          57.78,
+          390.05
+        ],
+        [
+          65.31,
+          387.12
+        ]
+      ]
+    },
+    {
+      "id": "osm_116",
+      "osmWayId": 218422388,
+      "name": "Deccan Lane",
+      "from": "N119",
+      "to": "N120",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          214.68,
+          -293.6
+        ],
+        [
+          223.62,
+          -333.98
+        ]
+      ]
+    },
+    {
+      "id": "osm_117",
+      "osmWayId": 218422389,
+      "name": "Deccan Lane",
+      "from": "N121",
+      "to": "N98",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          289.11,
+          -278.94
+        ],
+        [
+          270.38,
+          -282.63
+        ],
+        [
+          235.49,
+          -289.5
+        ]
+      ]
+    },
+    {
+      "id": "osm_118",
+      "osmWayId": 218422389,
+      "name": "Deccan Lane",
+      "from": "N98",
+      "to": "N119",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          235.49,
+          -289.5
+        ],
+        [
+          214.68,
+          -293.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_119",
+      "osmWayId": 218422389,
+      "name": "Deccan Lane",
+      "from": "N119",
+      "to": "N54",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          214.68,
+          -293.6
+        ],
+        [
+          151.48,
+          -306.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_120",
+      "osmWayId": 218422389,
+      "name": "Deccan Lane",
+      "from": "N54",
+      "to": "N122",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          151.48,
+          -306.05
+        ],
+        [
+          81.49,
+          -315.57
+        ],
+        [
+          72.11,
+          -314.98
+        ],
+        [
+          66.95,
+          -307.15
+        ],
+        [
+          48.25,
+          -179.3
+        ]
+      ]
+    },
+    {
+      "id": "osm_121",
+      "osmWayId": 232879080,
+      "name": "K. P. Kulkarni Path",
+      "from": "N7",
+      "to": "N100",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          291.64,
+          -44.8
+        ],
+        [
+          256.98,
+          -53.69
+        ],
+        [
+          222.53,
+          -60.4
+        ]
+      ]
+    },
+    {
+      "id": "osm_122",
+      "osmWayId": 232879080,
+      "name": "K. P. Kulkarni Path",
+      "from": "N100",
+      "to": "N123",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          222.53,
+          -60.4
+        ],
+        [
+          191.19,
+          -58.54
+        ],
+        [
+          79.31,
+          -46.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_126",
+      "osmWayId": 239575193,
+      "name": "Ramchandra Shankar Vaze Path",
+      "from": "N10",
+      "to": "N121",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          350.27,
+          -245.86
+        ],
+        [
+          323.91,
+          -258.75
+        ],
+        [
+          289.11,
+          -278.94
+        ]
+      ]
+    },
+    {
+      "id": "osm_127",
+      "osmWayId": 239575193,
+      "name": "Ramchandra Shankar Vaze Path",
+      "from": "N121",
+      "to": "N124",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          289.11,
+          -278.94
+        ],
+        [
+          283.36,
+          -295.02
+        ],
+        [
+          279.42,
+          -319.64
+        ],
+        [
+          278.36,
+          -342.19
+        ],
+        [
+          277.45,
+          -357.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_128",
+      "osmWayId": 239575195,
+      "name": "Tatyasaheb Talim Path",
+      "from": "N67",
+      "to": "N125",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -15.96,
+          435.77
+        ],
+        [
+          -14.62,
+          441.06
+        ],
+        [
+          7.33,
+          527.86
+        ],
+        [
+          28.56,
+          585.28
+        ]
+      ]
+    },
+    {
+      "id": "osm_129",
+      "osmWayId": 239575196,
+      "name": "Wrangler Parajape Path",
+      "from": "N86",
+      "to": "N5",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -18.04,
+          30.13
+        ],
+        [
+          73.01,
+          27.82
+        ],
+        [
+          79.88,
+          27.65
+        ],
+        [
+          82.28,
+          27.58
+        ],
+        [
+          107.58,
+          26.67
+        ],
+        [
+          123.7,
+          26.08
+        ],
+        [
+          136.01,
+          25.64
+        ],
+        [
+          173.72,
+          25.87
+        ],
+        [
+          181.02,
+          25.93
+        ],
+        [
+          190.4,
+          25.98
+        ],
+        [
+          209.29,
+          29.13
+        ],
+        [
+          214.8,
+          30.05
+        ],
+        [
+          237.23,
+          36.01
+        ],
+        [
+          263.6,
+          43
+        ]
+      ]
+    },
+    {
+      "id": "osm_130",
+      "osmWayId": 239575197,
+      "name": "Deccan Lane",
+      "from": "N69",
+      "to": "N67",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -125.18,
+          413.38
+        ],
+        [
+          -22.78,
+          434.37
+        ],
+        [
+          -15.96,
+          435.77
+        ]
+      ]
+    },
+    {
+      "id": "osm_132",
+      "osmWayId": 275490294,
+      "name": "J. P. Trivedi Path",
+      "from": "N127",
+      "to": "N128",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          162.84,
+          -432.67
+        ],
+        [
+          180.1,
+          -526.58
+        ],
+        [
+          200.13,
+          -626.55
+        ]
+      ]
+    },
+    {
+      "id": "osm_133",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N129",
+      "to": "N117",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          75.02,
+          548.65
+        ],
+        [
+          71.03,
+          533.77
+        ],
+        [
+          65.12,
+          511.71
+        ],
+        [
+          51.31,
+          454.04
+        ],
+        [
+          43.32,
+          416.65
+        ]
+      ]
+    },
+    {
+      "id": "osm_134",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N117",
+      "to": "N66",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          43.32,
+          416.65
+        ],
+        [
+          40.47,
+          404.09
+        ],
+        [
+          38.92,
+          397.28
+        ]
+      ]
+    },
+    {
+      "id": "osm_137",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N131",
+      "to": "N33",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          35.65,
+          380.72
+        ],
+        [
+          32.93,
+          363.58
+        ],
+        [
+          27.71,
+          330.82
+        ],
+        [
+          22.21,
+          296.29
+        ]
+      ]
+    },
+    {
+      "id": "osm_138",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N33",
+      "to": "N24",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          22.21,
+          296.29
+        ],
+        [
+          15.05,
+          251.06
+        ],
+        [
+          8.55,
+          209.94
+        ],
+        [
+          4.54,
+          184.64
+        ]
+      ]
+    },
+    {
+      "id": "osm_139",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N24",
+      "to": "N29",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          4.54,
+          184.64
+        ],
+        [
+          -5.92,
+          121.32
+        ]
+      ]
+    },
+    {
+      "id": "osm_140",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N29",
+      "to": "N132",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          -5.92,
+          121.32
+        ],
+        [
+          -14.01,
+          60.45
+        ]
+      ]
+    },
+    {
+      "id": "osm_141",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N132",
+      "to": "N86",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          -14.01,
+          60.45
+        ],
+        [
+          -14.99,
+          53.09
+        ],
+        [
+          -18.04,
+          30.13
+        ]
+      ]
+    },
+    {
+      "id": "osm_142",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N86",
+      "to": "N133",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          -18.04,
+          30.13
+        ],
+        [
+          -20.24,
+          15.28
+        ],
+        [
+          -22.43,
+          0.44
+        ]
+      ]
+    },
+    {
+      "id": "osm_143",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N133",
+      "to": "N134",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          -22.43,
+          0.44
+        ],
+        [
+          -25.69,
+          -30.09
+        ],
+        [
+          -27.08,
+          -43.04
+        ],
+        [
+          -32.78,
+          -96.34
+        ],
+        [
+          -33.44,
+          -113.28
+        ],
+        [
+          -33.54,
+          -115.93
+        ],
+        [
+          -34.84,
+          -149.66
+        ],
+        [
+          -35.08,
+          -156.05
+        ],
+        [
+          -35.63,
+          -170.18
+        ],
+        [
+          -35.56,
+          -172.98
+        ],
+        [
+          -35.23,
+          -186.08
+        ]
+      ]
+    },
+    {
+      "id": "osm_144",
+      "osmWayId": 281308015,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N134",
+      "to": "N135",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          -35.23,
+          -186.08
+        ],
+        [
+          -32.35,
+          -207.47
+        ],
+        [
+          -5.88,
+          -325.56
+        ],
+        [
+          5.19,
+          -374.97
+        ],
+        [
+          8.23,
+          -388.55
+        ],
+        [
+          9.77,
+          -395.74
+        ]
+      ]
+    },
+    {
+      "id": "osm_145",
+      "osmWayId": 281308021,
+      "name": "Deccan Lane",
+      "from": "N28",
+      "to": "N136",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          75.44,
+          160.84
+        ],
+        [
+          91.96,
+          125.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_146",
+      "osmWayId": 281308027,
+      "name": "Deccan Lane",
+      "from": "N137",
+      "to": "N3",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          289.7,
+          195.99
+        ],
+        [
+          218.73,
+          167.58
+        ]
+      ]
+    },
+    {
+      "id": "osm_147",
+      "osmWayId": 281308030,
+      "name": "Deccan Lane",
+      "from": "N2",
+      "to": "N138",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          199.57,
+          220.59
+        ],
+        [
+          257.17,
+          248.87
+        ]
+      ]
+    },
+    {
+      "id": "osm_148",
+      "osmWayId": 281308035,
+      "name": "Deccan Lane",
+      "from": "N139",
+      "to": "N106",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          118.89,
+          267.84
+        ],
+        [
+          92.5,
+          255.15
+        ]
+      ]
+    },
+    {
+      "id": "osm_149",
+      "osmWayId": 281308035,
+      "name": "Deccan Lane",
+      "from": "N106",
+      "to": "N140",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          92.5,
+          255.15
+        ],
+        [
+          71.47,
+          245.03
+        ]
+      ]
+    },
+    {
+      "id": "osm_150",
+      "osmWayId": 282102091,
+      "name": "Deccan Lane",
+      "from": "N90",
+      "to": "N141",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -48.84,
+          169.04
+        ],
+        [
+          -44.17,
+          163.3
+        ],
+        [
+          -49.93,
+          83.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_151",
+      "osmWayId": 282102094,
+      "name": "Keshav Ramchandra Kanitkar Path",
+      "from": "N87",
+      "to": "N77",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -103.35,
+          38.2
+        ],
+        [
+          -168.61,
+          42.76
+        ],
+        [
+          -171.23,
+          43.46
+        ],
+        [
+          -173.36,
+          44.95
+        ]
+      ]
+    },
+    {
+      "id": "osm_153",
+      "osmWayId": 311629552,
+      "name": "Narubhau Limaye Path",
+      "from": "N131",
+      "to": "N118",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          35.65,
+          380.72
+        ],
+        [
+          46.96,
+          383.02
+        ],
+        [
+          65.31,
+          387.12
+        ]
+      ]
+    },
+    {
+      "id": "osm_154",
+      "osmWayId": 311629552,
+      "name": "Narubhau Limaye Path",
+      "from": "N118",
+      "to": "N1",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          65.31,
+          387.12
+        ],
+        [
+          127.24,
+          400.41
+        ]
+      ]
+    },
+    {
+      "id": "osm_155",
+      "osmWayId": 311629552,
+      "name": "Narubhau Limaye Path",
+      "from": "N1",
+      "to": "N111",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          127.24,
+          400.41
+        ],
+        [
+          176.45,
+          411.03
+        ],
+        [
+          188.27,
+          413.38
+        ],
+        [
+          195.95,
+          417.64
+        ],
+        [
+          199.31,
+          421.85
+        ],
+        [
+          200.53,
+          430.92
+        ],
+        [
+          200.37,
+          433.66
+        ],
+        [
+          198.85,
+          460.07
+        ]
+      ]
+    },
+    {
+      "id": "osm_156",
+      "osmWayId": 327073022,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N135",
+      "to": "N13",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          9.77,
+          -395.74
+        ],
+        [
+          12.61,
+          -409
+        ]
+      ]
+    },
+    {
+      "id": "osm_157",
+      "osmWayId": 327073023,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N13",
+      "to": "N91",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          12.61,
+          -409
+        ],
+        [
+          16.23,
+          -425.55
+        ]
+      ]
+    },
+    {
+      "id": "osm_158",
+      "osmWayId": 380417671,
+      "name": "Deccan Lane",
+      "from": "N144",
+      "to": "N61",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          358.37,
+          133.78
+        ],
+        [
+          379.24,
+          97.74
+        ]
+      ]
+    },
+    {
+      "id": "osm_159",
+      "osmWayId": 460753769,
+      "name": "Deccan Lane",
+      "from": "N133",
+      "to": "N145",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -22.43,
+          0.44
+        ],
+        [
+          3.92,
+          -2.16
+        ],
+        [
+          65.45,
+          -9.39
+        ]
+      ]
+    },
+    {
+      "id": "osm_160",
+      "osmWayId": 477069939,
+      "name": "Deccan Lane",
+      "from": "N73",
+      "to": "N146",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -173.55,
+          84.74
+        ],
+        [
+          -102.52,
+          77.18
+        ]
+      ]
+    },
+    {
+      "id": "osm_162",
+      "osmWayId": 667524678,
+      "name": "Off FC Road",
+      "from": "N87",
+      "to": "N146",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -103.35,
+          38.2
+        ],
+        [
+          -104.1,
+          50.67
+        ],
+        [
+          -102.52,
+          77.18
+        ]
+      ]
+    },
+    {
+      "id": "osm_163",
+      "osmWayId": 667524678,
+      "name": "Off FC Road",
+      "from": "N146",
+      "to": "N89",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -102.52,
+          77.18
+        ],
+        [
+          -94.63,
+          154.99
+        ]
+      ]
+    },
+    {
+      "id": "osm_164",
+      "osmWayId": 689828945,
+      "name": "Deccan Lane",
+      "from": "N149",
+      "to": "N127",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          32.69,
+          -486.98
+        ],
+        [
+          127.04,
+          -465.28
+        ],
+        [
+          132.95,
+          -462.8
+        ],
+        [
+          136.29,
+          -457.31
+        ],
+        [
+          138.18,
+          -442.59
+        ],
+        [
+          142.17,
+          -438.93
+        ],
+        [
+          146.62,
+          -435.92
+        ],
+        [
+          162.84,
+          -432.67
+        ]
+      ]
+    },
+    {
+      "id": "osm_165",
+      "osmWayId": 750336640,
+      "name": "Ghole Road",
+      "from": "N124",
+      "to": "N14",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          277.45,
+          -357.6
+        ],
+        [
+          283.97,
+          -356.48
+        ],
+        [
+          316.1,
+          -350.97
+        ],
+        [
+          339.53,
+          -346.96
+        ],
+        [
+          358.73,
+          -343.67
+        ],
+        [
+          379.76,
+          -340.06
+        ],
+        [
+          399.84,
+          -333.31
+        ],
+        [
+          454.77,
+          -314.85
+        ],
+        [
+          460.82,
+          -312.82
+        ],
+        [
+          477.83,
+          -307.1
+        ],
+        [
+          489.3,
+          -303.25
+        ]
+      ]
+    },
+    {
+      "id": "osm_166",
+      "osmWayId": 814906035,
+      "name": "Deccan PMPML Bus Stand Road",
+      "from": "N112",
+      "to": "N150",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          183.1,
+          481.44
+        ],
+        [
+          186.99,
+          484.14
+        ],
+        [
+          191.74,
+          487.81
+        ],
+        [
+          195.89,
+          490.97
+        ]
+      ]
+    },
+    {
+      "id": "osm_167",
+      "osmWayId": 814906035,
+      "name": "Deccan PMPML Bus Stand Road",
+      "from": "N150",
+      "to": "N151",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          195.89,
+          490.97
+        ],
+        [
+          207.6,
+          499.94
+        ]
+      ]
+    },
+    {
+      "id": "osm_168",
+      "osmWayId": 814906035,
+      "name": "Deccan PMPML Bus Stand Road",
+      "from": "N151",
+      "to": "N152",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          207.6,
+          499.94
+        ],
+        [
+          214.77,
+          505.44
+        ],
+        [
+          225.31,
+          513.52
+        ],
+        [
+          234.77,
+          520.78
+        ]
+      ]
+    },
+    {
+      "id": "osm_169",
+      "osmWayId": 814906036,
+      "name": "Deccan Bus Stop Lane 1",
+      "from": "N150",
+      "to": "N153",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          195.89,
+          490.97
+        ],
+        [
+          184.32,
+          507.12
+        ],
+        [
+          179.99,
+          513.17
+        ],
+        [
+          171.28,
+          524.66
+        ],
+        [
+          165.57,
+          532.03
+        ]
+      ]
+    },
+    {
+      "id": "osm_170",
+      "osmWayId": 814906037,
+      "name": "Deccan Bus Stop Lane 2",
+      "from": "N151",
+      "to": "N154",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          207.6,
+          499.94
+        ],
+        [
+          196.63,
+          515.31
+        ],
+        [
+          190.41,
+          524.04
+        ],
+        [
+          185.03,
+          530.05
+        ]
+      ]
+    },
+    {
+      "id": "osm_173",
+      "osmWayId": 1063481201,
+      "name": "J. P. Trivedi Path",
+      "from": "N12",
+      "to": "N107",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          169.13,
+          -381.27
+        ],
+        [
+          180.33,
+          -428.71
+        ]
+      ]
+    },
+    {
+      "id": "osm_174",
+      "osmWayId": 1063481202,
+      "name": "J. P. Trivedi Path",
+      "from": "N107",
+      "to": "N127",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          180.33,
+          -428.71
+        ],
+        [
+          162.84,
+          -432.67
+        ]
+      ]
+    },
+    {
+      "id": "osm_175",
+      "osmWayId": 1063567082,
+      "name": "Deccan Lane",
+      "from": "N15",
+      "to": "N56",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          444.1,
+          -252.73
+        ],
+        [
+          534.38,
+          -210.22
+        ]
+      ]
+    },
+    {
+      "id": "osm_176",
+      "osmWayId": 1098584798,
+      "name": "Deccan Lane",
+      "from": "N159",
+      "to": "N132",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          72.33,
+          73.91
+        ],
+        [
+          50.82,
+          69.76
+        ],
+        [
+          -14.01,
+          60.45
+        ]
+      ]
+    },
+    {
+      "id": "osm_179",
+      "osmWayId": 1117975144,
+      "name": "Deccan Lane",
+      "from": "N162",
+      "to": "N75",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -259.35,
+          88.5
+        ],
+        [
+          -238.09,
+          92.43
+        ]
+      ]
+    },
+    {
+      "id": "osm_180",
+      "osmWayId": 1117975145,
+      "name": "Deccan Lane",
+      "from": "N74",
+      "to": "N88",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          -214.41,
+          88.54
+        ],
+        [
+          -213.12,
+          134.84
+        ]
+      ]
+    },
+    {
+      "id": "osm_181",
+      "osmWayId": 1117977232,
+      "name": "Deccan Lane",
+      "from": "N45",
+      "to": "N163",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          245.63,
+          -464.64
+        ],
+        [
+          300.18,
+          -455.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_182",
+      "osmWayId": 1117977234,
+      "name": "Deccan Lane",
+      "from": "N93",
+      "to": "N164",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          220.76,
+          -220.48
+        ],
+        [
+          197.7,
+          -226.04
+        ]
+      ]
+    },
+    {
+      "id": "osm_184",
+      "osmWayId": 1125443419,
+      "name": "Deccan Lane",
+      "from": "N166",
+      "to": "N140",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          59.28,
+          257.37
+        ],
+        [
+          71.47,
+          245.03
+        ]
+      ]
+    },
+    {
+      "id": "osm_185",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N134",
+      "to": "N122",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -35.23,
+          -186.08
+        ],
+        [
+          -26.57,
+          -185.38
+        ],
+        [
+          13.93,
+          -182.09
+        ],
+        [
+          48.25,
+          -179.3
+        ]
+      ]
+    },
+    {
+      "id": "osm_186",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N122",
+      "to": "N53",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          48.25,
+          -179.3
+        ],
+        [
+          108.66,
+          -174.3
+        ],
+        [
+          130.27,
+          -172.51
+        ],
+        [
+          132.62,
+          -172.32
+        ]
+      ]
+    },
+    {
+      "id": "osm_187",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N53",
+      "to": "N167",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          132.62,
+          -172.32
+        ],
+        [
+          152.71,
+          -169.27
+        ]
+      ]
+    },
+    {
+      "id": "osm_188",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N167",
+      "to": "N97",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          152.71,
+          -169.27
+        ],
+        [
+          194.87,
+          -162.3
+        ],
+        [
+          210.18,
+          -159.78
+        ]
+      ]
+    },
+    {
+      "id": "osm_189",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N97",
+      "to": "N168",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          210.18,
+          -159.78
+        ],
+        [
+          245.99,
+          -150.46
+        ],
+        [
+          289.87,
+          -135.82
+        ]
+      ]
+    },
+    {
+      "id": "osm_190",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N168",
+      "to": "N8",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          289.87,
+          -135.82
+        ],
+        [
+          315.81,
+          -127.16
+        ]
+      ]
+    },
+    {
+      "id": "osm_191",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N8",
+      "to": "N49",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          315.81,
+          -127.16
+        ],
+        [
+          374.97,
+          -108.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_192",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N49",
+      "to": "N96",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          374.97,
+          -108.6
+        ],
+        [
+          433.12,
+          -89.52
+        ]
+      ]
+    },
+    {
+      "id": "osm_193",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N96",
+      "to": "N55",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          433.12,
+          -89.52
+        ],
+        [
+          459.85,
+          -80.75
+        ],
+        [
+          475.76,
+          -75.53
+        ]
+      ]
+    },
+    {
+      "id": "osm_194",
+      "osmWayId": 1126679747,
+      "name": "Madhavrao Shirole Path",
+      "from": "N55",
+      "to": "N99",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          475.76,
+          -75.53
+        ],
+        [
+          494.53,
+          -66.1
+        ],
+        [
+          500.77,
+          -62.98
+        ],
+        [
+          520.62,
+          -53.02
+        ]
+      ]
+    },
+    {
+      "id": "osm_195",
+      "osmWayId": 1160407187,
+      "name": "Bhandarkar Path",
+      "from": "N130",
+      "to": "N169",
+      "kind": "collector",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          37.37,
+          389.38
+        ],
+        [
+          34.28,
+          385.53
+        ],
+        [
+          31.24,
+          383.11
+        ],
+        [
+          25.99,
+          379.94
+        ]
+      ]
+    },
+    {
+      "id": "osm_197",
+      "osmWayId": 1161246301,
+      "name": "Deccan Lane",
+      "from": "N17",
+      "to": "N170",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          329.73,
+          386.43
+        ],
+        [
+          325.05,
+          392.21
+        ],
+        [
+          304.92,
+          428.92
+        ]
+      ]
+    },
+    {
+      "id": "osm_198",
+      "osmWayId": 1161246302,
+      "name": "Deccan Link Rd",
+      "from": "N17",
+      "to": "N110",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          329.73,
+          386.43
+        ],
+        [
+          290.18,
+          361.84
+        ],
+        [
+          283.81,
+          357.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_199",
+      "osmWayId": 1161246303,
+      "name": "Deccan Lane",
+      "from": "N115",
+      "to": "N171",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          364.97,
+          397.01
+        ],
+        [
+          381.49,
+          405.89
+        ]
+      ]
+    },
+    {
+      "id": "osm_200",
+      "osmWayId": 1207082944,
+      "name": "Deccan Lane",
+      "from": "N172",
+      "to": "N167",
+      "kind": "street",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 2.9,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          81.74,
+          -110.41
+        ],
+        [
+          123.03,
+          -108.94
+        ],
+        [
+          140.12,
+          -108.33
+        ],
+        [
+          145.82,
+          -110.78
+        ],
+        [
+          148.67,
+          -115.96
+        ],
+        [
+          152.71,
+          -169.27
+        ]
+      ]
+    },
+    {
+      "id": "osm_201",
+      "osmWayId": 1342444763,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N91",
+      "to": "N149",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          16.23,
+          -425.55
+        ],
+        [
+          21.89,
+          -446.69
+        ],
+        [
+          26.04,
+          -462.19
+        ],
+        [
+          30.56,
+          -479.08
+        ],
+        [
+          32.69,
+          -486.98
+        ]
+      ]
+    },
+    {
+      "id": "osm_202",
+      "osmWayId": 1342444763,
+      "name": "Gopal Krushna Gokhale Path",
+      "from": "N149",
+      "to": "N173",
+      "kind": "arterial",
+      "direction": "one_way",
+      "lanesForward": 2,
+      "lanesBackward": 0,
+      "laneWidth": 3.9,
+      "speedLimitKmh": 50,
+      "points": [
+        [
+          32.69,
+          -486.98
+        ],
+        [
+          39.24,
+          -511.42
+        ],
+        [
+          41.46,
+          -519.07
+        ],
+        [
+          49.38,
+          -546.77
+        ],
+        [
+          53.01,
+          -558.65
+        ],
+        [
+          55.82,
+          -566.67
+        ],
+        [
+          59.88,
+          -578.25
+        ],
+        [
+          60.51,
+          -580.07
+        ],
+        [
+          69.65,
+          -601.57
+        ],
+        [
+          85.26,
+          -629.76
+        ],
+        [
+          88.31,
+          -634.85
+        ],
+        [
+          91.67,
+          -640.84
+        ],
+        [
+          98.51,
+          -654
+        ]
+      ]
+    },
+    {
+      "id": "osm_203",
+      "osmWayId": 1372356980,
+      "name": "Deccan Lane",
+      "from": "N170",
+      "to": "N18",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          304.92,
+          428.92
+        ],
+        [
+          296.33,
+          443.88
+        ]
+      ]
+    },
+    {
+      "id": "osm_204",
+      "osmWayId": 1372356981,
+      "name": "Deccan Lane",
+      "from": "N85",
+      "to": "N170",
+      "kind": "street",
+      "direction": "one_way",
+      "lanesForward": 1,
+      "lanesBackward": 0,
+      "laneWidth": 4.2,
+      "speedLimitKmh": 30,
+      "points": [
+        [
+          335.13,
+          450.1
+        ],
+        [
+          304.92,
+          428.92
+        ]
+      ]
+    },
+    {
+      "id": "osm_205",
+      "osmWayId": 1373579430,
+      "name": "Ghole Road",
+      "from": "N11",
+      "to": "N124",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          226.55,
+          -368.65
+        ],
+        [
+          256.44,
+          -362.16
+        ],
+        [
+          277.45,
+          -357.6
+        ]
+      ]
+    },
+    {
+      "id": "osm_212",
+      "osmWayId": 1533869165,
+      "name": "Ghole Road",
+      "from": "N14",
+      "to": "N176",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          489.3,
+          -303.25
+        ],
+        [
+          501.89,
+          -298.1
+        ]
+      ]
+    },
+    {
+      "id": "osm_217",
+      "osmWayId": 1570313653,
+      "name": "Bhandarkar Path",
+      "from": "N169",
+      "to": "N65",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          25.99,
+          379.94
+        ],
+        [
+          22.12,
+          379.63
+        ],
+        [
+          -3.58,
+          377.55
+        ],
+        [
+          -15.78,
+          375.88
+        ],
+        [
+          -23.97,
+          374.76
+        ],
+        [
+          -51.14,
+          371.05
+        ],
+        [
+          -55.86,
+          370.41
+        ]
+      ]
+    },
+    {
+      "id": "osm_218",
+      "osmWayId": 1570313653,
+      "name": "Bhandarkar Path",
+      "from": "N65",
+      "to": "N68",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -55.86,
+          370.41
+        ],
+        [
+          -107.35,
+          362.19
+        ],
+        [
+          -113.54,
+          361.2
+        ]
+      ]
+    },
+    {
+      "id": "osm_219",
+      "osmWayId": 1570313653,
+      "name": "Bhandarkar Path",
+      "from": "N68",
+      "to": "N30",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -113.54,
+          361.2
+        ],
+        [
+          -147.98,
+          355.79
+        ]
+      ]
+    },
+    {
+      "id": "osm_220",
+      "osmWayId": 1570313653,
+      "name": "Bhandarkar Path",
+      "from": "N30",
+      "to": "N180",
+      "kind": "collector",
+      "direction": "two_way",
+      "lanesForward": 1,
+      "lanesBackward": 1,
+      "laneWidth": 3.5,
+      "speedLimitKmh": 40,
+      "points": [
+        [
+          -147.98,
+          355.79
+        ],
+        [
+          -167.94,
+          352.66
+        ],
+        [
+          -178.95,
+          350.8
+        ]
+      ]
+    }
+  ]
+}

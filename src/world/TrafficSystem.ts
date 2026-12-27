@@ -1,32 +1,43 @@
+import { getActiveCity } from './ActiveCity';
 import { clamp, hash2, lerp } from './Biomes';
 import {
-  INDIA_GATE_CENTER,
   ROAD_GRAPH,
   ROAD_SURFACE_LIFT,
+  SHOWCASE_EDGE_ID,
   getTerrainHeight,
   sampleEdgeAt,
 } from './RoadGraph';
 import type { RoadEdge, RoadNode } from './RoadGraph';
+import { TRAFFIC_CONFIG } from './TrafficConfig';
 
-export type TrafficKind = 'auto' | 'truck' | 'car' | 'bike';
+export type TrafficKind = 'auto' | 'truck' | 'car' | 'bike' | 'bus';
 
 export interface TrafficVehicle {
   id: number;
+  active: boolean;
   kind: TrafficKind;
   edgeId: string;
   s: number; // arc-length position along current edge
   dir: 1 | -1; // +1 from->to, -1 to->from
+  laneIndex: number; // 0 = leftmost lane in direction of travel
   crossingNode: RoadNode | null;
   crossStart: [number, number, number];
+  crossCtrl: [number, number, number];
   crossEnd: [number, number, number];
   crossT: number;
   crossLen: number;
+  // Cached exit choice while approaching a junction so vehicles never oscillate
+  pendingNodeId: string | null;
   nextEdgeId: string;
   nextDir: 1 | -1;
+  nextLaneIndex: number;
   baseLaneOffset: number; // signed LEFT offset from road centerline
   laneOffset: number;
   yieldTimer: number;
   yieldAmount: number;
+  waitTime: number; // time waiting at junction stop line (priority tie-breaker!)
+  stuckTime: number; // anti-jam watchdog timer
+  braking: boolean;
   cruiseSpeed: number;
   speed: number;
   x: number;
@@ -54,135 +65,55 @@ export interface StaticCollider {
   radius: number;
 }
 
-// Legacy arc-length query helper mapped onto the connected main highway edges (used by RoadProps.tsx)
-const MAIN_LOOP_EDGE_IDS = [
-  'hwy_rajasthan_mumbai',
-  'marine_drive',
-  'hwy_konkan_south',
-  'hwy_east_delta',
-  'hwy_himalaya_pass',
-  'hwy_punjab_delhi',
-];
-
-const MAIN_LOOP_TOTAL_LEN = MAIN_LOOP_EDGE_IDS.reduce(
-  (sum, id) => sum + (ROAD_GRAPH.edgeMap.get(id)?.totalLen ?? 0),
-  0
-);
-
-export function getMainHighwayLength(): number {
-  return Math.max(1, MAIN_LOOP_TOTAL_LEN);
-}
-
-export function sampleRoadAtArcLength(
-  roadId: string,
-  sRaw: number,
-  out: { x: number; y: number; z: number; tx: number; tz: number; halfWidth: number; pitch: number }
-): void {
-  if (roadId === 'main_highway') {
-    let s = ((sRaw % MAIN_LOOP_TOTAL_LEN) + MAIN_LOOP_TOTAL_LEN) % MAIN_LOOP_TOTAL_LEN;
-    for (const eid of MAIN_LOOP_EDGE_IDS) {
-      const e = ROAD_GRAPH.edgeMap.get(eid)!;
-      if (s <= e.totalLen) {
-        const sp = sampleEdgeAt(e, s);
-        const spAhead = sampleEdgeAt(e, Math.min(e.totalLen, s + 2.0));
-        out.x = sp.x;
-        out.y = sp.y;
-        out.z = sp.z;
-        out.tx = sp.tx;
-        out.tz = sp.tz;
-        out.halfWidth = sp.halfWidth;
-        out.pitch = Math.atan2(spAhead.y - sp.y, 2.0);
-        return;
-      }
-      s -= e.totalLen;
-    }
-  }
-  const edge = ROAD_GRAPH.edgeMap.get(roadId) ?? ROAD_GRAPH.edges[0];
-  const sp = sampleEdgeAt(edge, clamp(sRaw, 0, edge.totalLen));
-  const spAhead = sampleEdgeAt(edge, Math.min(edge.totalLen, sRaw + 2.0));
-  out.x = sp.x;
-  out.y = sp.y;
-  out.z = sp.z;
-  out.tx = sp.tx;
-  out.tz = sp.tz;
-  out.halfWidth = sp.halfWidth;
-  out.pitch = Math.atan2(spAhead.y - sp.y, 2.0);
-}
-
-const CAR_COLORS = ['#f8fafc', '#cbd5e1', '#e11d48', '#0284c7', '#0f766e', '#d97706', '#64748b'];
-const TRUCK_CAB_COLORS = ['#2563eb', '#ea580c', '#dc2626', '#0284c7', '#d97706'];
-const TRUCK_BODY_COLORS = ['#1d4ed8', '#f59e0b', '#059669', '#b91c1c', '#0e7490'];
-const BIKE_COLORS = ['#dc2626', '#2563eb', '#1e293b', '#e2e8f0', '#ea580c'];
-
-function getSpec(kind: TrafficKind, seed: number) {
-  switch (kind) {
-    case 'auto':
-      return {
-        baseSpeed: 10.2 + seed * 2.6,
-        laneFrac: 0.56,
-        halfLen: 1.55,
-        halfWidth: 0.85,
-        radius: 1.45,
-        mass: 0.85,
-        color: '#facc15',
-        secondaryColor: '#15803d',
-      };
-    case 'truck':
-      return {
-        baseSpeed: 11.4 + seed * 3.0,
-        laneFrac: 0.45,
-        halfLen: 3.7,
-        halfWidth: 1.25,
-        radius: 2.55,
-        mass: 4.5,
-        color: TRUCK_CAB_COLORS[Math.floor(seed * TRUCK_CAB_COLORS.length) % TRUCK_CAB_COLORS.length],
-        secondaryColor: TRUCK_BODY_COLORS[Math.floor(seed * 7) % TRUCK_BODY_COLORS.length],
-      };
-    case 'bike':
-      return {
-        baseSpeed: 13.8 + seed * 4.2,
-        laneFrac: 0.78,
-        halfLen: 1.05,
-        halfWidth: 0.42,
-        radius: 0.85,
-        mass: 0.35,
-        color: BIKE_COLORS[Math.floor(seed * BIKE_COLORS.length) % BIKE_COLORS.length],
-        secondaryColor: '#334155',
-      };
-    case 'car':
-    default:
-      return {
-        baseSpeed: 15.2 + seed * 5.2,
-        laneFrac: 0.48,
-        halfLen: 2.15,
-        halfWidth: 0.96,
-        radius: 1.75,
-        mass: 1.35,
-        color: CAR_COLORS[Math.floor(seed * CAR_COLORS.length) % CAR_COLORS.length],
-        secondaryColor: '#1e293b',
-      };
-  }
-}
-
-function computeLeftOffset(edge: RoadEdge, laneFrac: number): number {
-  if (edge.direction === 'one_way') {
-    return lerp(edge.halfWidth - 1.2, -edge.halfWidth + 1.2, clamp(laneFrac * 0.65, 0, 1));
-  }
-  return clamp(edge.halfWidth * laneFrac, 1.1, edge.halfWidth - 0.75);
-}
-
+// Fixed pre-allocated object pool (zero GC allocations during gameplay!)
 export const trafficVehicles: TrafficVehicle[] = [];
 export const staticColliders: StaticCollider[] = [];
+
+// Live traffic stats for testing & soak verification
+export const trafficStats = {
+  activeCount: 0,
+  spawns: 0,
+  despawns: 0,
+  junctionCrossings: 0,
+  starvationReleases: 0,
+  stuckRecycles: 0,
+  maxWaitSec: 0,
+};
+
+let spawnTimer = 0;
+let seedCounter = 1;
+let initialized = false;
+
+function nextRand(): number {
+  seedCounter = (seedCounter + 1) | 0;
+  return hash2(seedCounter * 19 + 7, seedCounter * 37 + 13);
+}
+
+// Exact Indian LEFT-HAND lane center offset along left axis (dirZ, -dirX)
+function getLaneCountForDir(edge: RoadEdge, dir: 1 | -1): number {
+  if (edge.direction === 'one_way') return Math.max(1, edge.lanesForward);
+  return Math.max(1, dir === 1 ? edge.lanesForward : edge.lanesBackward);
+}
+
+function computeLeftOffsetForLane(edge: RoadEdge, dir: 1 | -1, laneIndex: number): number {
+  const count = getLaneCountForDir(edge, dir);
+  const idx = clamp(laneIndex, 0, count - 1);
+  // Lane 0 is always the leftmost curb lane; higher indices step right toward centerline / far edge
+  if (edge.direction === 'one_way') {
+    return edge.halfWidth - (idx + 0.5) * edge.laneWidth;
+  }
+  return edge.halfWidth - (idx + 0.5) * edge.laneWidth;
+}
 
 function applyEdgeTransform(v: TrafficVehicle) {
   const edge = ROAD_GRAPH.edgeMap.get(v.edgeId);
   if (!edge) return;
-  const sp = sampleEdgeAt(edge, v.s);
+  const sp = sampleEdgeAt(edge, clamp(v.s, 0, edge.totalLen));
   const dirX = sp.tx * v.dir;
   const dirZ = sp.tz * v.dir;
   const leftX = dirZ;
   const leftZ = -dirX;
-  const maxLat = edge.halfWidth - 0.55;
+  const maxLat = Math.max(0.2, edge.halfWidth - v.halfWidth - 0.15);
   const off = clamp(v.laneOffset, -maxLat, maxLat);
 
   v.x = sp.x + leftX * off + v.pushVx;
@@ -192,11 +123,29 @@ function applyEdgeTransform(v: TrafficVehicle) {
   v.fwdZ = dirZ;
   v.heading = Math.atan2(-dirX, -dirZ);
 
-  const spAhead = sampleEdgeAt(edge, clamp(v.s + v.dir * 2.5, 0, edge.totalLen));
-  v.pitch = Math.atan2(spAhead.y - sp.y, 2.5);
+  const look = TRAFFIC_CONFIG.cars.maxEdgeGradeLookahead;
+  const spAhead = sampleEdgeAt(edge, clamp(v.s + v.dir * look, 0, edge.totalLen));
+  v.pitch = Math.atan2(spAhead.y - sp.y, look);
 }
 
-function chooseNextEdge(v: TrafficVehicle, node: RoadNode): { edge: RoadEdge; dir: 1 | -1 } | null {
+function evalBezier(
+  a: [number, number, number],
+  c: [number, number, number],
+  b: [number, number, number],
+  t: number
+): [number, number, number] {
+  const u = 1 - t;
+  return [
+    u * u * a[0] + 2 * u * t * c[0] + t * t * b[0],
+    u * u * a[1] + 2 * u * t * c[1] + t * t * b[1],
+    u * u * a[2] + 2 * u * t * c[2] + t * t * b[2],
+  ];
+}
+
+function chooseNextEdge(
+  v: TrafficVehicle,
+  node: RoadNode
+): { edge: RoadEdge; dir: 1 | -1; laneIndex: number } | null {
   const candidates: { edge: RoadEdge; dir: 1 | -1; score: number }[] = [];
   for (const eid of node.edgeIds) {
     const e = ROAD_GRAPH.edgeMap.get(eid);
@@ -206,141 +155,328 @@ function chooseNextEdge(v: TrafficVehicle, node: RoadNode): { edge: RoadEdge; di
     else if (e.to === node.id && e.direction === 'two_way') outDir = -1;
     if (outDir === null) continue;
 
-    // Avoid immediate U-turns unless no other valid exit exists
     const isUTurn = e.id === v.edgeId;
     const sp = sampleEdgeAt(e, outDir === 1 ? 0 : e.totalLen);
     const outX = sp.tx * outDir;
     const outZ = sp.tz * outDir;
     const align = outX * v.fwdX + outZ * v.fwdZ;
-    // Favor forward-aligned continuing edges + gentle deterministic variety
-    const jitter = (hash2(v.id * 31 + Math.floor(v.x), Math.floor(v.z) + candidates.length) - 0.5) * 0.45;
-    const score = isUTurn ? -10 : align + jitter + (e.kind === 'sealink' ? 0.15 : 0);
+    const jitter = (hash2(v.id * 31 + Math.floor(v.x), Math.floor(v.z) + candidates.length * 13) - 0.5) * 0.9;
+    const kindBonus = e.kind === 'arterial' ? 0.18 : e.kind === 'collector' ? 0.08 : 0;
+    const score = isUTurn ? -10 : align + jitter + kindBonus;
     candidates.push({ edge: e, dir: outDir, score });
   }
   if (candidates.length === 0) return null;
   candidates.sort((a, b) => b.score - a.score);
-  return { edge: candidates[0].edge, dir: candidates[0].dir };
+  const chosen = candidates[0];
+  const outLanes = getLaneCountForDir(chosen.edge, chosen.dir);
+  const laneIndex = clamp(v.laneIndex, 0, outLanes - 1);
+  return { edge: chosen.edge, dir: chosen.dir, laneIndex };
 }
 
-export function initTrafficSystem() {
-  trafficVehicles.length = 0;
+function isSpotClearForSpawn(x: number, z: number, minSpacing: number, playerX: number, playerZ: number): boolean {
+  const pd = Math.hypot(x - playerX, z - playerZ);
+  if (pd < TRAFFIC_CONFIG.viewSpawn.playerClearanceOnSpawn) return false;
+  const minSq = minSpacing * minSpacing;
+  for (let i = 0; i < trafficVehicles.length; i++) {
+    const o = trafficVehicles[i];
+    if (!o.active) continue;
+    const dx = x - o.x;
+    const dz = z - o.z;
+    if (dx * dx + dz * dz < minSq) return false;
+  }
+  return true;
+}
 
-  let id = 1;
-  const spawnOn = (
-    edgeId: string,
-    frac: number,
-    dirRaw: 1 | -1,
-    kind: TrafficKind,
-    seed: number
-  ) => {
-    const edge = ROAD_GRAPH.edgeMap.get(edgeId);
-    if (!edge) return;
-    const dir: 1 | -1 = edge.direction === 'one_way' ? 1 : dirRaw;
-    const spec = getSpec(kind, seed);
-    const speedLimitMs = edge.speedLimitKmh / 3.6;
-    const laneOffset = computeLeftOffset(edge, spec.laneFrac);
+function isInsidePlayerViewCone(
+  x: number,
+  z: number,
+  playerX: number,
+  playerZ: number,
+  playerFwdX: number,
+  playerFwdZ: number
+): boolean {
+  const dx = x - playerX;
+  const dz = z - playerZ;
+  const d = Math.hypot(dx, dz) || 1;
+  if (d < 32) return true;
+  const dot = (dx * playerFwdX + dz * playerFwdZ) / d;
+  return dot > TRAFFIC_CONFIG.viewSpawn.viewConeDotThreshold;
+}
 
-    const v: TrafficVehicle = {
-      id: id++,
-      kind,
-      edgeId: edge.id,
-      s: clamp(frac * edge.totalLen, 4, Math.max(4, edge.totalLen - 4)),
-      dir,
-      crossingNode: null,
-      crossStart: [0, 0, 0],
-      crossEnd: [0, 0, 0],
-      crossT: 0,
-      crossLen: 1,
-      nextEdgeId: edge.id,
-      nextDir: dir,
-      baseLaneOffset: laneOffset,
-      laneOffset,
-      yieldTimer: 0,
-      yieldAmount: 0,
-      cruiseSpeed: Math.min(spec.baseSpeed, speedLimitMs),
-      speed: Math.min(spec.baseSpeed, speedLimitMs),
-      x: 0,
-      y: 0,
-      z: 0,
-      heading: 0,
-      pitch: 0,
-      fwdX: 0,
-      fwdZ: -1,
-      radius: spec.radius,
-      halfLen: spec.halfLen,
-      halfWidth: spec.halfWidth,
-      mass: spec.mass,
-      hitCooldown: 0,
-      pushVx: 0,
-      pushVz: 0,
-      color: spec.color,
-      secondaryColor: spec.secondaryColor,
-    };
-    applyEdgeTransform(v);
-    trafficVehicles.push(v);
+function activateCarOnEdge(v: TrafficVehicle, edge: RoadEdge, s: number, dirRaw: 1 | -1, laneIdx?: number): boolean {
+  const cfg = TRAFFIC_CONFIG.cars;
+  const mix = getActiveCity().trafficMix;
+  const dir: 1 | -1 = edge.direction === 'one_way' ? 1 : dirRaw;
+  const count = getLaneCountForDir(edge, dir);
+  const lane = laneIdx !== undefined ? clamp(laneIdx, 0, count - 1) : Math.floor(nextRand() * count);
+  const off = computeLeftOffsetForLane(edge, dir, lane);
+
+  const seed = nextRand();
+  v.active = true;
+  v.kind = 'car';
+  v.edgeId = edge.id;
+  v.s = clamp(s, 3, Math.max(3, edge.totalLen - 3));
+  v.dir = dir;
+  v.laneIndex = lane;
+  v.crossingNode = null;
+  v.crossT = 0;
+  v.pendingNodeId = null;
+  v.nextEdgeId = edge.id;
+  v.nextDir = dir;
+  v.nextLaneIndex = lane;
+  v.baseLaneOffset = off;
+  v.laneOffset = off;
+  v.yieldTimer = 0;
+  v.yieldAmount = 0;
+  v.waitTime = 0;
+  v.stuckTime = 0;
+  v.braking = false;
+  v.pushVx = 0;
+  v.pushVz = 0;
+  v.hitCooldown = 0;
+  const edgeLimit = edge.speedLimitKmh / 3.6;
+  v.cruiseSpeed = Math.min(edgeLimit, lerp(mix.cruiseSpeedMinMs, mix.cruiseSpeedMaxMs, seed));
+  v.speed = v.cruiseSpeed * 0.65;
+  v.color = mix.colors[Math.floor(seed * mix.colors.length) % mix.colors.length];
+  v.secondaryColor = mix.secondaryRoofColor && v.color === '#facc15' ? mix.secondaryRoofColor : v.color;
+  v.halfLen = cfg.halfLen;
+  v.halfWidth = cfg.halfWidth;
+  v.radius = cfg.radius;
+  v.mass = cfg.mass;
+  applyEdgeTransform(v);
+  return true;
+}
+
+function createPooledCarSlot(id: number): TrafficVehicle {
+  const cfg = TRAFFIC_CONFIG.cars;
+  return {
+    id,
+    active: false,
+    kind: 'car',
+    edgeId: SHOWCASE_EDGE_ID,
+    s: 0,
+    dir: 1,
+    laneIndex: 0,
+    crossingNode: null,
+    crossStart: [0, 0, 0],
+    crossCtrl: [0, 0, 0],
+    crossEnd: [0, 0, 0],
+    crossT: 0,
+    crossLen: 1,
+    pendingNodeId: null,
+    nextEdgeId: SHOWCASE_EDGE_ID,
+    nextDir: 1,
+    nextLaneIndex: 0,
+    baseLaneOffset: 0,
+    laneOffset: 0,
+    yieldTimer: 0,
+    yieldAmount: 0,
+    waitTime: 0,
+    stuckTime: 0,
+    braking: false,
+    cruiseSpeed: cfg.cruiseSpeedMinMs,
+    speed: 0,
+    x: 0,
+    y: -100,
+    z: 0,
+    heading: 0,
+    pitch: 0,
+    fwdX: 0,
+    fwdZ: -1,
+    radius: cfg.radius,
+    halfLen: cfg.halfLen,
+    halfWidth: cfg.halfWidth,
+    mass: cfg.mass,
+    hitCooldown: 0,
+    pushVx: 0,
+    pushVz: 0,
+    color: cfg.colors[id % cfg.colors.length],
+    secondaryColor: '#1e293b',
   };
-
-  // Distribute 38 iconic Indian vehicles smoothly across the connected ROAD_GRAPH!
-  const roster: { edge: string; f: number; d: 1 | -1; k: TrafficKind }[] = [
-    // Rajasthan -> Gujarat -> Mumbai
-    { edge: 'hwy_rajasthan_mumbai', f: 0.14, d: 1, k: 'truck' },
-    { edge: 'hwy_rajasthan_mumbai', f: 0.28, d: -1, k: 'car' },
-    { edge: 'hwy_rajasthan_mumbai', f: 0.44, d: 1, k: 'auto' },
-    { edge: 'hwy_rajasthan_mumbai', f: 0.62, d: -1, k: 'truck' },
-    { edge: 'hwy_rajasthan_mumbai', f: 0.78, d: 1, k: 'car' },
-    { edge: 'hwy_rajasthan_mumbai', f: 0.90, d: -1, k: 'bike' },
-    // Mumbai Marine Drive + Drivable Sea Link!
-    { edge: 'marine_drive', f: 0.35, d: 1, k: 'auto' },
-    { edge: 'marine_drive', f: 0.72, d: -1, k: 'car' },
-    { edge: 'mumbai_sealink', f: 0.32, d: 1, k: 'car' },
-    { edge: 'mumbai_sealink', f: 0.68, d: -1, k: 'bike' },
-    // Konkan -> Goa -> Kerala -> Kanyakumari
-    { edge: 'hwy_konkan_south', f: 0.16, d: 1, k: 'truck' },
-    { edge: 'hwy_konkan_south', f: 0.32, d: -1, k: 'auto' },
-    { edge: 'hwy_konkan_south', f: 0.50, d: 1, k: 'car' },
-    { edge: 'hwy_konkan_south', f: 0.68, d: -1, k: 'bike' },
-    { edge: 'hwy_konkan_south', f: 0.85, d: 1, k: 'auto' },
-    // East Coast -> Kolkata Delta -> Northeast -> Darjeeling
-    { edge: 'hwy_east_delta', f: 0.10, d: 1, k: 'car' },
-    { edge: 'hwy_east_delta', f: 0.22, d: -1, k: 'truck' },
-    { edge: 'hwy_east_delta', f: 0.36, d: 1, k: 'auto' },
-    { edge: 'hwy_east_delta', f: 0.50, d: -1, k: 'car' },
-    { edge: 'hwy_east_delta', f: 0.64, d: 1, k: 'truck' },
-    { edge: 'hwy_east_delta', f: 0.78, d: -1, k: 'bike' },
-    { edge: 'hwy_east_delta', f: 0.91, d: 1, k: 'truck' },
-    // Himalayan Pass -> Punjab
-    { edge: 'hwy_himalaya_pass', f: 0.18, d: 1, k: 'truck' },
-    { edge: 'hwy_himalaya_pass', f: 0.38, d: -1, k: 'car' },
-    { edge: 'hwy_himalaya_pass', f: 0.58, d: 1, k: 'auto' },
-    { edge: 'hwy_himalaya_pass', f: 0.78, d: -1, k: 'truck' },
-    { edge: 'hwy_punjab_delhi', f: 0.5, d: 1, k: 'auto' },
-    // Delhi Roundabout & Urban Grid
-    { edge: 'ig_sw', f: 0.5, d: 1, k: 'auto' },
-    { edge: 'ig_ne', f: 0.5, d: 1, k: 'car' },
-    { edge: 'ig_es', f: 0.5, d: 1, k: 'bike' },
-    { edge: 'delhi_north_spur', f: 0.45, d: -1, k: 'truck' },
-    { edge: 'delhi_east_corridor', f: 0.55, d: 1, k: 'car' },
-    { edge: 'delhi_blvd_s', f: 0.65, d: 1, k: 'auto' },
-    { edge: 'delhi_cross_east', f: 0.5, d: -1, k: 'car' },
-    // NH-44 Central Expressway
-    { edge: 'central_expressway', f: 0.18, d: 1, k: 'truck' },
-    { edge: 'central_expressway', f: 0.42, d: -1, k: 'car' },
-    { edge: 'central_expressway', f: 0.66, d: 1, k: 'auto' },
-    { edge: 'central_expressway', f: 0.86, d: -1, k: 'bike' },
-  ];
-
-  roster.forEach((r, i) => spawnOn(r.edge, r.f, r.d, r.k, hash2(i * 19 + 5, 41)));
-  initStaticColliders();
 }
 
-function initStaticColliders() {
+// Refreshed dynamically on every initTrafficSystem() so city swaps work cleanly
+let spawnableEdges: RoadEdge[] = [];
+
+export function initTrafficSystem(playerX = getActiveCity().spawn.x, playerZ = getActiveCity().spawn.z) {
+  spawnableEdges = ROAD_GRAPH.edges.filter((e) => e.totalLen >= 28);
+  trafficVehicles.length = 0;
+  trafficStats.activeCount = 0;
+  trafficStats.spawns = 0;
+  trafficStats.despawns = 0;
+  trafficStats.junctionCrossings = 0;
+  trafficStats.starvationReleases = 0;
+  trafficStats.stuckRecycles = 0;
+  trafficStats.maxWaitSec = 0;
+  spawnTimer = 0;
+  seedCounter = 1;
+  initialized = true;
+
+  const poolSize = getActiveCity().trafficMix.carPoolSize;
+  for (let i = 0; i < poolSize; i++) {
+    trafficVehicles.push(createPooledCarSlot(i + 1));
+  }
+
+  let slot = 0;
+  // Seed the 200 m showcase street with lively multi-lane one-way cars from frame 1
+  const showcaseEdge = ROAD_GRAPH.edgeMap.get(SHOWCASE_EDGE_ID);
+  if (showcaseEdge) {
+    const seeds: { f: number; lane: number }[] = [
+      { f: 0.22, lane: 0 },
+      { f: 0.44, lane: 1 },
+      { f: 0.68, lane: 0 },
+      { f: 0.86, lane: 1 },
+    ];
+    for (const sd of seeds) {
+      if (slot >= poolSize) break;
+      const v = trafficVehicles[slot];
+      activateCarOnEdge(v, showcaseEdge, sd.f * showcaseEdge.totalLen, 1, sd.lane);
+      if (isSpotClearForSpawn(v.x, v.z, TRAFFIC_CONFIG.viewSpawn.initialMinSpacing, playerX, playerZ)) {
+        slot++;
+      } else {
+        v.active = false;
+      }
+    }
+  }
+
+  // Populate remaining pooled car slots cleanly across the surrounding Pune OSM streets
+  const sorted = spawnableEdges
+    .filter((e) => e.id !== SHOWCASE_EDGE_ID)
+    .slice()
+    .sort((a, b) => b.totalLen - a.totalLen);
+
+  for (let i = 0; i < sorted.length && slot < poolSize; i++) {
+    const e = sorted[i];
+    const dir: 1 | -1 = e.direction === 'one_way' ? 1 : i % 2 === 0 ? 1 : -1;
+    const s = lerp(0.2, 0.8, nextRand()) * e.totalLen;
+    const v = trafficVehicles[slot];
+    activateCarOnEdge(v, e, s, dir);
+    if (isSpotClearForSpawn(v.x, v.z, TRAFFIC_CONFIG.viewSpawn.initialMinSpacing, playerX, playerZ)) {
+      slot++;
+      trafficStats.spawns++;
+    } else {
+      v.active = false;
+    }
+  }
+
+  trafficStats.activeCount = slot;
   staticColliders.length = 0;
-  staticColliders.push(
-    { id: 'india_gate_west_pier', x: INDIA_GATE_CENTER.x - 6.1, z: INDIA_GATE_CENTER.z, radius: 3.35 },
-    { id: 'india_gate_east_pier', x: INDIA_GATE_CENTER.x + 6.1, z: INDIA_GATE_CENTER.z, radius: 3.35 },
-    { id: 'cape_lighthouse', x: -18, z: 492, radius: 7.4 },
-    { id: 'rajasthan_fort', x: -256, z: -202, radius: 14.5 }
-  );
+}
+
+// Compute IDM longitudinal acceleration given leader gap `gapMeters` and `leaderSpeed`
+function computeIdmAccel(
+  speed: number,
+  desiredSpeed: number,
+  gapMeters: number,
+  leaderSpeed: number
+): number {
+  const cfg = TRAFFIC_CONFIG.cars;
+  const v0 = Math.max(1.0, desiredSpeed);
+  const freeTerm = 1 - Math.pow(speed / v0, 4);
+  if (!Number.isFinite(gapMeters)) {
+    return clamp(cfg.maxAccel * freeTerm, -cfg.emergencyDecel, cfg.maxAccel);
+  }
+  const dv = speed - leaderSpeed;
+  const sStar =
+    cfg.minGapMeters +
+    Math.max(0, speed * cfg.timeHeadwaySec + (speed * dv) / (2 * Math.sqrt(cfg.maxAccel * cfg.comfortDecel)));
+  const s = Math.max(0.35, gapMeters);
+  const interactTerm = (sStar / s) * (sStar / s);
+  return clamp(cfg.maxAccel * (freeTerm - interactTerm), -cfg.emergencyDecel, cfg.maxAccel);
+}
+
+// Check if target junction & entry lane are clear enough for car `v` to enter without deadlocking
+function evaluateJunctionClearance(
+  v: TrafficVehicle,
+  node: RoadNode,
+  nextEdge: RoadEdge,
+  nextDir: 1 | -1,
+  nextLaneIndex: number
+): { canEnter: boolean; forcedByWait: boolean } {
+  const cfg = TRAFFIC_CONFIG.cars;
+
+  // 1) Never block the junction box if a stopped/slow car is still sitting right at the entry of nextEdge
+  for (let i = 0; i < trafficVehicles.length; i++) {
+    const o = trafficVehicles[i];
+    if (!o.active || o.id === v.id) continue;
+    if (o.edgeId === nextEdge.id && o.dir === nextDir && !o.crossingNode && o.laneIndex === nextLaneIndex) {
+      const distFromEntry = nextDir === 1 ? o.s : nextEdge.totalLen - o.s;
+      if (distFromEntry < cfg.entryLaneClearanceMeters) {
+        return { canEnter: false, forcedByWait: false };
+      }
+    }
+  }
+
+  // 2) Exclusive junction occupancy for compact Pune intersections + priority tie-breaking for waiting cars
+  let hardOverlap = false;
+  let conflictInside = false;
+  let higherPriorityWaiting = false;
+
+  for (let i = 0; i < trafficVehicles.length; i++) {
+    const o = trafficVehicles[i];
+    if (!o.active || o.id === v.id) continue;
+
+    if (o.crossingNode && o.crossingNode.id === node.id) {
+      const dToNose = Math.hypot(o.x - v.x, o.z - v.z);
+      const dToNode = Math.hypot(o.x - node.x, o.z - node.z);
+      if (dToNose < 6.2 || dToNode < node.radius + 1.2) hardOverlap = true;
+      if (o.crossT < 0.88 || dToNose < cfg.junctionConflictRadiusMeters + 1.8) {
+        conflictInside = true;
+      }
+    } else if (o.pendingNodeId === node.id && o.waitTime > v.waitTime + 0.2 && o.speed < 1.2) {
+      higherPriorityWaiting = true;
+    }
+  }
+
+  // Starvation breaker: after waiting junctionMaxWaitSec, proceed cleanly once node center is clear
+  if (v.waitTime >= cfg.junctionMaxWaitSec) {
+    if (!hardOverlap) {
+      return { canEnter: true, forcedByWait: true };
+    }
+    return { canEnter: false, forcedByWait: false };
+  }
+
+  if (conflictInside || higherPriorityWaiting) {
+    return { canEnter: false, forcedByWait: false };
+  }
+  return { canEnter: true, forcedByWait: false };
+}
+
+function trySpawnOutOfView(
+  v: TrafficVehicle,
+  playerX: number,
+  playerZ: number,
+  playerFwdX: number,
+  playerFwdZ: number
+): boolean {
+  const vs = TRAFFIC_CONFIG.viewSpawn;
+  // Pass 1: strictly outside player's forward view cone; Pass 2: fallback distant edge
+  for (let pass = 0; pass < 2; pass++) {
+    for (let t = 0; t < vs.edgeCandidateTries; t++) {
+      const edge = spawnableEdges[Math.floor(nextRand() * spawnableEdges.length)];
+      if (!edge) continue;
+      const frac = 0.18 + nextRand() * 0.64;
+      const s = frac * edge.totalLen;
+      const sp = sampleEdgeAt(edge, s);
+      const d = Math.hypot(sp.x - playerX, sp.z - playerZ);
+      if (d < vs.spawnMinDist || d > vs.spawnMaxDist) continue;
+      if (pass === 0 && isInsidePlayerViewCone(sp.x, sp.z, playerX, playerZ, playerFwdX, playerFwdZ)) {
+        continue;
+      }
+      const dir: 1 | -1 = edge.direction === 'one_way' ? 1 : nextRand() > 0.5 ? 1 : -1;
+      const laneCount = getLaneCountForDir(edge, dir);
+      const lane = Math.floor(nextRand() * laneCount);
+      const off = computeLeftOffsetForLane(edge, dir, lane);
+      const sx = sp.x + sp.tz * dir * off;
+      const sz = sp.z - sp.tx * dir * off;
+      if (!isSpotClearForSpawn(sx, sz, vs.initialMinSpacing, playerX, playerZ)) continue;
+
+      activateCarOnEdge(v, edge, s, dir, lane);
+      trafficStats.spawns++;
+      return true;
+    }
+  }
+  return false;
 }
 
 export function registerStaticCollider(collider: StaticCollider) {
@@ -357,145 +493,275 @@ export function unregisterStaticCollidersByPrefix(prefix: string) {
   }
 }
 
-export function triggerTrafficHornYield(playerX: number, playerZ: number, playerFwdX: number, playerFwdZ: number) {
+export function triggerTrafficHornYield(
+  playerX: number,
+  playerZ: number,
+  playerFwdX: number,
+  playerFwdZ: number
+) {
+  const cfg = TRAFFIC_CONFIG.cars;
   for (let i = 0; i < trafficVehicles.length; i++) {
     const v = trafficVehicles[i];
+    if (!v.active) continue;
     const dx = v.x - playerX;
     const dz = v.z - playerZ;
     const dist = Math.hypot(dx, dz);
-    if (dist > 36) continue;
+    if (dist > cfg.hornYieldRadiusMeters) continue;
     const dot = (dx * playerFwdX + dz * playerFwdZ) / Math.max(dist, 0.01);
     if (dot > -0.15) {
-      v.yieldTimer = 3.2;
-      v.yieldAmount = v.kind === 'auto' ? 1.45 : v.kind === 'bike' ? 1.15 : v.kind === 'truck' ? 0.9 : 0.75;
+      v.yieldTimer = cfg.hornYieldDurationSec;
+      v.yieldAmount = cfg.hornYieldAmountMeters;
     }
   }
 }
 
-export function stepTrafficSystem(dtRaw: number, playerX: number, playerZ: number) {
+export function stepTrafficSystem(
+  dtRaw: number,
+  playerX: number,
+  playerZ: number,
+  playerHeading = 0
+) {
+  if (!initialized) initTrafficSystem(playerX, playerZ);
   const dt = Math.min(Math.max(dtRaw, 0.001), 0.05);
-  const count = trafficVehicles.length;
-  if (count === 0) return;
+  const cfg = TRAFFIC_CONFIG.cars;
+  const vs = TRAFFIC_CONFIG.viewSpawn;
+  const playerFwdX = -Math.sin(playerHeading);
+  const playerFwdZ = -Math.cos(playerHeading);
 
-  for (let i = 0; i < count; i++) {
+  // Periodically despawn out-of-view distant cars & refill pool out of view
+  spawnTimer += dt;
+  if (spawnTimer >= vs.spawnCheckIntervalSec) {
+    spawnTimer = 0;
+    let activeCount = 0;
+    for (let i = 0; i < trafficVehicles.length; i++) {
+      const v = trafficVehicles[i];
+      if (!v.active) continue;
+      const d = Math.hypot(v.x - playerX, v.z - playerZ);
+      const inView = isInsidePlayerViewCone(v.x, v.z, playerX, playerZ, playerFwdX, playerFwdZ);
+      if (d > vs.despawnHardDist || (d > vs.despawnDist && !inView)) {
+        v.active = false;
+        trafficStats.despawns++;
+      } else {
+        activeCount++;
+      }
+    }
+    let spawnedThisTick = 0;
+    for (let i = 0; i < trafficVehicles.length && activeCount < getActiveCity().trafficMix.carPoolSize && spawnedThisTick < vs.maxSpawnsPerTick; i++) {
+      const v = trafficVehicles[i];
+      if (v.active) continue;
+      if (trySpawnOutOfView(v, playerX, playerZ, playerFwdX, playerFwdZ)) {
+        activeCount++;
+        spawnedThisTick++;
+      }
+    }
+    trafficStats.activeCount = activeCount;
+  }
+
+  // Step every active car in the pool
+  for (let i = 0; i < trafficVehicles.length; i++) {
     const v = trafficVehicles[i];
-    if (v.hitCooldown > 0) v.hitCooldown = Math.max(0, v.hitCooldown - dt);
+    if (!v.active) continue;
 
-    v.pushVx *= Math.exp(-3.5 * dt);
-    v.pushVz *= Math.exp(-3.5 * dt);
+    if (v.hitCooldown > 0) v.hitCooldown = Math.max(0, v.hitCooldown - dt);
+    v.pushVx *= Math.exp(-3.8 * dt);
+    v.pushVz *= Math.exp(-3.8 * dt);
 
     if (v.yieldTimer > 0) {
       v.yieldTimer = Math.max(0, v.yieldTimer - dt);
     } else {
       v.yieldAmount = 0;
     }
-    const desiredOffset = v.baseLaneOffset + v.yieldAmount;
-    v.laneOffset = lerp(v.laneOffset, desiredOffset, clamp(dt * 3.8, 0, 1));
+    v.laneOffset = lerp(v.laneOffset, v.baseLaneOffset + v.yieldAmount, clamp(dt * cfg.laneLateralLerpRate, 0, 1));
 
-    let targetSpeed = v.cruiseSpeed;
+    // --- 1) Find nearest obstacle ahead in our lane (player + other cars) ---
+    let bestGap = Infinity;
+    let leaderSpeed = v.cruiseSpeed;
+    let blockedByPlayer = false;
 
-    // Obstacle check: player car directly ahead
     {
       const pdx = playerX - v.x;
       const pdz = playerZ - v.z;
       const ahead = pdx * v.fwdX + pdz * v.fwdZ;
-      if (ahead > 0 && ahead < 24) {
+      if (ahead > 0 && ahead < 30) {
         const lateral = Math.abs(pdx * v.fwdZ - pdz * v.fwdX);
-        if (lateral < v.halfWidth + 2.05) {
-          const stopDist = v.halfLen + 4.4;
-          targetSpeed = ahead < stopDist ? 0 : Math.min(targetSpeed, v.cruiseSpeed * ((ahead - stopDist) / (24 - stopDist)));
+        if (lateral < v.halfWidth + 1.55) {
+          const gap = ahead - (v.halfLen + 2.3 + (cfg.playerSafeGapMeters - cfg.minGapMeters));
+          if (gap < bestGap) {
+            bestGap = gap;
+            leaderSpeed = 0;
+            blockedByPlayer = true;
+          }
         }
       }
     }
 
-    // Obstacle check: slower AI vehicle ahead in same lane
-    for (let j = 0; j < count; j++) {
+    for (let j = 0; j < trafficVehicles.length; j++) {
       if (i === j) continue;
-      const other = trafficVehicles[j];
-      const odx = other.x - v.x;
-      const odz = other.z - v.z;
-      if (odx * odx + odz * odz > 729) continue;
+      const o = trafficVehicles[j];
+      if (!o.active) continue;
+      const odx = o.x - v.x;
+      const odz = o.z - v.z;
+      if (odx * odx + odz * odz > 900) continue;
       const ahead = odx * v.fwdX + odz * v.fwdZ;
-      if (ahead <= 0 || ahead > 24) continue;
-      if (v.fwdX * other.fwdX + v.fwdZ * other.fwdZ < 0.45) continue;
+      if (ahead <= 0 || ahead > 30) continue;
+      // Ignore opposing oncoming traffic unless physically overlapping our corridor
+      const headingAlign = v.fwdX * o.fwdX + v.fwdZ * o.fwdZ;
+      if (headingAlign < 0.35 && Math.abs(odx * v.fwdZ - odz * v.fwdX) > 1.35) continue;
       const lateral = Math.abs(odx * v.fwdZ - odz * v.fwdX);
-      if (lateral < v.halfWidth + other.halfWidth + 0.7) {
-        const stopDist = v.halfLen + other.halfLen + 3.4;
-        targetSpeed = ahead < stopDist ? 0 : Math.min(targetSpeed, Math.min(other.speed, v.cruiseSpeed) * ((ahead - stopDist) / (24 - stopDist)));
+      if (lateral > cfg.lateralMatchMeters) continue;
+
+      const gap = ahead - (v.halfLen + o.halfLen);
+      if (gap < bestGap) {
+        bestGap = gap;
+        leaderSpeed = o.speed * Math.max(0, headingAlign);
       }
     }
 
-    const accelRate = targetSpeed < v.speed ? 6.2 : 2.6;
-    v.speed = lerp(v.speed, targetSpeed, clamp(dt * accelRate, 0, 1));
-
-    // Smooth traversal across a junction slab onto the chosen outgoing edge!
+    // --- 2) Currently crossing a junction along a smooth quadratic Bezier ---
     if (v.crossingNode) {
-      v.crossT += (v.speed * dt) / Math.max(1, v.crossLen);
+      const accel = computeIdmAccel(v.speed, Math.min(v.cruiseSpeed, cfg.junctionSpeedMs), bestGap, leaderSpeed);
+      v.speed = clamp(v.speed + accel * dt, 0, Math.min(v.cruiseSpeed, cfg.junctionSpeedMs + 1.0));
+      v.braking = accel < -1.1 || v.speed < 0.6;
+      v.crossT += (v.speed * dt) / Math.max(1.0, v.crossLen);
+
       const t = clamp(v.crossT, 0, 1);
-      v.x = lerp(v.crossStart[0], v.crossEnd[0], t) + v.pushVx;
-      v.y = lerp(v.crossStart[1], v.crossEnd[1], t);
-      v.z = lerp(v.crossStart[2], v.crossEnd[2], t) + v.pushVz;
-      const dx = v.crossEnd[0] - v.crossStart[0];
-      const dz = v.crossEnd[2] - v.crossStart[2];
-      const len = Math.hypot(dx, dz) || 1;
-      v.fwdX = dx / len;
-      v.fwdZ = dz / len;
+      const pos = evalBezier(v.crossStart, v.crossCtrl, v.crossEnd, t);
+      const posAhead = evalBezier(v.crossStart, v.crossCtrl, v.crossEnd, Math.min(1, t + 0.06));
+      const dx = posAhead[0] - pos[0];
+      const dz = posAhead[2] - pos[2];
+      const dl = Math.hypot(dx, dz) || 1;
+
+      v.x = pos[0] + v.pushVx;
+      v.y = pos[1];
+      v.z = pos[2] + v.pushVz;
+      v.fwdX = dx / dl;
+      v.fwdZ = dz / dl;
       v.heading = Math.atan2(-v.fwdX, -v.fwdZ);
       v.pitch = 0;
 
       if (v.crossT >= 1) {
         v.crossingNode = null;
+        v.pendingNodeId = null;
         v.edgeId = v.nextEdgeId;
         v.dir = v.nextDir;
+        v.laneIndex = v.nextLaneIndex;
+        v.waitTime = 0;
         const nextEdge = ROAD_GRAPH.edgeMap.get(v.edgeId)!;
         v.s = v.dir === 1 ? 0 : nextEdge.totalLen;
-        v.baseLaneOffset = computeLeftOffset(nextEdge, v.kind === 'bike' ? 0.78 : v.kind === 'auto' ? 0.56 : 0.48);
+        v.baseLaneOffset = computeLeftOffsetForLane(nextEdge, v.dir, v.laneIndex);
         v.laneOffset = v.baseLaneOffset;
-        v.cruiseSpeed = Math.min(v.cruiseSpeed, nextEdge.speedLimitKmh / 3.6);
+        v.cruiseSpeed = Math.min(
+          lerp(cfg.cruiseSpeedMinMs, cfg.cruiseSpeedMaxMs, hash2(v.id, nextEdge.osmWayId % 997)),
+          nextEdge.speedLimitKmh / 3.6
+        );
+        trafficStats.junctionCrossings++;
         applyEdgeTransform(v);
       }
       continue;
     }
 
-    // Advance along current trimmed edge & smoothly transition through endpoint node!
-    const edge = ROAD_GRAPH.edgeMap.get(v.edgeId)!;
-    v.s += v.speed * v.dir * dt;
+    // --- 3) Driving along an OSM road edge ---
+    const edge = ROAD_GRAPH.edgeMap.get(v.edgeId);
+    if (!edge) {
+      v.active = false;
+      continue;
+    }
 
-    const reachedEnd = v.dir === 1 ? v.s >= edge.totalLen : v.s <= 0;
-    if (reachedEnd) {
+    const distToEnd = v.dir === 1 ? edge.totalLen - v.s : v.s;
+    let targetDesiredSpeed = v.cruiseSpeed;
+    let holdAtStopLine = false;
+
+    if (distToEnd < cfg.junctionApproachDistMeters) {
       const nodeId = v.dir === 1 ? edge.to : edge.from;
       const node = ROAD_GRAPH.nodeMap.get(nodeId);
       if (node) {
-        const pick = chooseNextEdge(v, node);
-        if (pick) {
-          const nextEdge = pick.edge;
-          const nextDir = pick.dir;
-          const nSp = sampleEdgeAt(nextEdge, nextDir === 1 ? 0 : nextEdge.totalLen);
-          const nDirX = nSp.tx * nextDir;
-          const nDirZ = nSp.tz * nextDir;
-          const nLeftX = nDirZ;
-          const nLeftZ = -nDirX;
-          const nOff = computeLeftOffset(nextEdge, v.kind === 'bike' ? 0.78 : v.kind === 'auto' ? 0.56 : 0.48);
+        if (v.pendingNodeId !== node.id) {
+          const pick = chooseNextEdge(v, node);
+          if (pick) {
+            v.pendingNodeId = node.id;
+            v.nextEdgeId = pick.edge.id;
+            v.nextDir = pick.dir;
+            v.nextLaneIndex = pick.laneIndex;
+          }
+        }
+        targetDesiredSpeed = Math.min(targetDesiredSpeed, cfg.junctionSpeedMs);
+        const nextEdge = ROAD_GRAPH.edgeMap.get(v.nextEdgeId);
+        if (nextEdge && v.pendingNodeId === node.id) {
+          const check = evaluateJunctionClearance(v, node, nextEdge, v.nextDir, v.nextLaneIndex);
+          if (!check.canEnter) {
+            const stopGap = Math.max(0.2, distToEnd - cfg.stopLineDistMeters);
+            if (stopGap < bestGap) {
+              bestGap = stopGap;
+              leaderSpeed = 0;
+            }
+            if (distToEnd <= cfg.stopLineDistMeters + 1.1) {
+              holdAtStopLine = true;
+            }
+          } else if (distToEnd <= cfg.stopLineDistMeters + 0.6) {
+            // Enter junction smoothly along a quadratic Bezier through the node center
+            if (check.forcedByWait) trafficStats.starvationReleases++;
+            const nSp = sampleEdgeAt(nextEdge, v.nextDir === 1 ? 0 : nextEdge.totalLen);
+            const nOff = computeLeftOffsetForLane(nextEdge, v.nextDir, v.nextLaneIndex);
+            const nLeftX = nSp.tz * v.nextDir;
+            const nLeftZ = -nSp.tx * v.nextDir;
+            const endX = nSp.x + nLeftX * nOff;
+            const endZ = nSp.z + nLeftZ * nOff;
 
-          v.crossingNode = node;
-          v.crossStart = [v.x, node.y + ROAD_SURFACE_LIFT, v.z];
-          v.crossEnd = [
-            nSp.x + nLeftX * nOff,
-            node.y + ROAD_SURFACE_LIFT,
-            nSp.z + nLeftZ * nOff,
-          ];
-          v.crossLen = Math.max(1.0, Math.hypot(v.crossEnd[0] - v.crossStart[0], v.crossEnd[2] - v.crossStart[2]));
-          v.crossT = 0;
-          v.nextEdgeId = nextEdge.id;
-          v.nextDir = nextDir;
+            v.crossingNode = node;
+            v.crossStart = [v.x, node.y + ROAD_SURFACE_LIFT, v.z];
+            v.crossCtrl = [
+              lerp((v.x + endX) * 0.5, node.x, 0.55),
+              node.y + ROAD_SURFACE_LIFT,
+              lerp((v.z + endZ) * 0.5, node.z, 0.55),
+            ];
+            v.crossEnd = [endX, node.y + ROAD_SURFACE_LIFT, endZ];
+            v.crossLen = Math.max(
+              1.5,
+              Math.hypot(v.crossCtrl[0] - v.crossStart[0], v.crossCtrl[2] - v.crossStart[2]) +
+                Math.hypot(v.crossEnd[0] - v.crossCtrl[0], v.crossEnd[2] - v.crossCtrl[2])
+            );
+            v.crossT = 0;
+            continue;
+          }
+        }
+      }
+    } else {
+      v.pendingNodeId = null;
+      v.waitTime = 0;
+    }
+
+    if (holdAtStopLine) {
+      v.waitTime += dt;
+      if (v.waitTime > trafficStats.maxWaitSec) trafficStats.maxWaitSec = v.waitTime;
+    } else if (v.speed > 1.5) {
+      v.waitTime = Math.max(0, v.waitTime - dt * 2);
+    }
+
+    const accel = computeIdmAccel(v.speed, targetDesiredSpeed, bestGap, leaderSpeed);
+    v.speed = clamp(v.speed + accel * dt, 0, v.cruiseSpeed);
+    v.braking = accel < -1.1 || holdAtStopLine || v.speed < 0.5;
+    v.s = clamp(v.s + v.speed * v.dir * dt, 0, edge.totalLen);
+
+    // Anti-jam watchdog: if permanently stuck (not behind player), recycle out of view
+    if (v.speed < cfg.stuckSpeedThresholdMs && !blockedByPlayer) {
+      v.stuckTime += dt;
+      if (v.stuckTime > cfg.stuckForceReleaseSec) {
+        v.waitTime = Math.max(v.waitTime, cfg.junctionMaxWaitSec + 0.5);
+      }
+      if (v.stuckTime > cfg.stuckRecycleSec) {
+        const dPlayer = Math.hypot(v.x - playerX, v.z - playerZ);
+        if (!isInsidePlayerViewCone(v.x, v.z, playerX, playerZ, playerFwdX, playerFwdZ) || dPlayer > 65 || v.stuckTime > cfg.stuckRecycleSec * 1.6) {
+          v.active = false;
+          trafficStats.stuckRecycles++;
+          trafficStats.despawns++;
           continue;
         }
       }
-      v.s = clamp(v.s, 0, edge.totalLen);
+    } else {
+      v.stuckTime = 0;
     }
 
     applyEdgeTransform(v);
-
     const terr = getTerrainHeight(v.x, v.z);
     if (v.y < terr + 0.08 && Math.abs(terr - v.y) < 3.5) {
       v.y = terr + 0.14;
@@ -530,6 +796,7 @@ export function resolvePlayerCollisions(
 
   for (let i = 0; i < trafficVehicles.length; i++) {
     const v = trafficVehicles[i];
+    if (!v.active) continue;
     const dx = px - v.x;
     const dz = pz - v.z;
     const minDist = playerRadius + v.radius;
@@ -548,7 +815,8 @@ export function resolvePlayerCollisions(
     const recoil = clamp((1.6 / (v.mass + 0.5)) * 1.35, 0.2, 2.2);
     v.pushVx -= nx * recoil;
     v.pushVz -= nz * recoil;
-    v.speed *= 0.45;
+    v.speed *= 0.4;
+    v.braking = true;
     v.hitCooldown = 0.65;
 
     const relSpeed = Math.hypot(pVx - v.fwdX * v.speed, pVz - v.fwdZ * v.speed);
@@ -558,7 +826,7 @@ export function resolvePlayerCollisions(
       hitNx = nx;
       hitNz = nz;
     }
-    minSpeedScale = Math.min(minSpeedScale, v.kind === 'truck' ? 0.35 : v.kind === 'bike' ? 0.78 : 0.54);
+    minSpeedScale = Math.min(minSpeedScale, 0.54);
     collided = true;
   }
 
@@ -600,28 +868,12 @@ export function resolvePlayerCollisions(
   };
 }
 
-// Toll Plaza positioned cleanly along hwy_rajasthan_mumbai edge near (-158, -228)
-export const TOLL_PLAZA_ARC = (() => {
-  const edge = ROAD_GRAPH.edgeMap.get('hwy_rajasthan_mumbai')!;
-  let bestS = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < edge.samples.length; i++) {
-    const sm = edge.samples[i];
-    const d = Math.hypot(sm.x + 158, sm.z + 228);
-    if (d < bestDist) {
-      bestDist = d;
-      bestS = edge.cumLen[i];
-    }
-  }
-  const sp = sampleEdgeAt(edge, bestS);
-  const spAhead = sampleEdgeAt(edge, Math.min(edge.totalLen, bestS + 2));
-  return {
-    x: sp.x,
-    y: sp.y,
-    z: sp.z,
-    tx: sp.tx,
-    tz: sp.tz,
-    halfWidth: sp.halfWidth,
-    pitch: Math.atan2(spAhead.y - sp.y, 2),
-  };
-})();
+export const TOLL_PLAZA_ARC = {
+  x: 9999,
+  y: 0,
+  z: 9999,
+  tx: 0,
+  tz: -1,
+  halfWidth: 4,
+  pitch: 0,
+};

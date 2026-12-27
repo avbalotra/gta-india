@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getActiveCity } from '../world/ActiveCity';
 import { clamp, lerp } from '../world/Biomes';
 import { getTerrainHeight } from '../world/RoadNetwork';
 import { perfState, vehicleState } from '../state/worldState';
@@ -79,16 +80,16 @@ export function CameraRig({ teleportRequest, started, photoMode, photoFov }: Cam
     const dt = Math.min(delta, 0.05);
     const o = orbit.current;
 
-    // Live cinematic rotating camera over India Gate & car on the Title Screen!
+    // Live cinematic view sweeping down the active city's showcase street on the Title Screen
     if (!started) {
-      const t = clock.elapsedTime * 0.22;
-      const radius = 34;
+      const look = getActiveCity().spawn.titleLookAt;
+      const t = clock.elapsedTime * 0.2;
       camera.position.set(
-        vehicleState.x + Math.sin(t) * radius,
-        vehicleState.y + 13 + Math.sin(t * 1.4) * 2.5,
-        vehicleState.z + Math.cos(t) * radius - 38
+        vehicleState.x + Math.sin(t) * 6.5,
+        vehicleState.y + 4.8 + Math.sin(t * 0.9) * 0.8,
+        vehicleState.z + 18 + Math.cos(t) * 4.0
       );
-      camera.lookAt(0, vehicleState.y + 7.5, -214);
+      camera.lookAt(look[0], vehicleState.y + look[1], look[2]);
       if (camera instanceof THREE.PerspectiveCamera) {
         camera.fov = 50;
         camera.updateProjectionMatrix();

@@ -1,4 +1,4 @@
-export type FastTravelId = 'north' | 'delhi' | 'mumbai' | 'south';
+export type FastTravelId = string;
 export type TimePreset = 'dawn' | 'day' | 'golden' | 'night' | 'auto';
 export type HeadlightMode = 'auto' | 'on' | 'off';
 export type GraphicsQuality = 'low' | 'medium' | 'high';
@@ -45,11 +45,12 @@ export interface VehicleTelemetry {
   rearRight: WheelContact;
 }
 
+// Initial spawn sits near the south end of Gopal Krushna Gokhale Path (FC Road), facing North down the 200 m showcase street
 export const vehicleState: VehicleTelemetry = {
-  x: 0,
-  y: 6,
-  z: -136,
-  heading: 0,
+  x: -23.5,
+  y: 0.4,
+  z: -12,
+  heading: 0.08,
   speed: 0,
   totalSpeed: 0,
   speedKmh: 0,
@@ -75,13 +76,13 @@ export const vehicleState: VehicleTelemetry = {
   isBridge: false,
   headlightsOn: false,
   impactShake: 0,
-  rearLeft: { x: -1.0, y: 6, z: -134.6, onGround: true },
-  rearRight: { x: 1.0, y: 6, z: -134.6, onGround: true },
+  rearLeft: { x: -24.5, y: 0.4, z: -10.6, onGround: true },
+  rearRight: { x: -22.5, y: 0.4, z: -10.6, onGround: true },
 };
 
 // Dynamic garage upgrades read directly by physics & car renderer (zero React frame cost)
 export const upgradeState = {
-  paintColor: '#f8fafc', // Pearlescent White Indian 4x4 default!
+  paintColor: '#f8fafc', // Pearlescent White Indian 4x4 default
   boostTier: 1 as 1 | 2 | 3,
   boostDrainScale: 1.0,
   boostRechargeScale: 1.0,
@@ -89,13 +90,13 @@ export const upgradeState = {
 };
 
 export const skyState = {
-  timeOfDay: 11.0, // Default bright sun-drenched Indian afternoon (11:00)!
+  timeOfDay: 10.6, // Bright late-morning Pune sun casting diagonal tree & wire shadows across FC Road
   preset: 'day' as TimePreset,
   nightFactor: 0.0,
-  sunElevation: 0.88,
-  sunDirX: 0.25,
-  sunDirY: 0.88,
-  sunDirZ: 0.4,
+  sunElevation: 0.78,
+  sunDirX: 0.52,
+  sunDirY: 0.78,
+  sunDirZ: 0.34,
 };
 
 // Shared touch input state merged seamlessly with keyboard inside PlayerController
@@ -108,9 +109,15 @@ export const touchInput = {
   boost: false,
 };
 
-// Shared performance / pause flags updated with zero React re-renders
+// Shared performance / stats / pause flags updated with zero React re-renders
 export const perfState = {
   fps: 60,
+  drawCalls: 0,
+  triangles: 0,
+  chunksLoaded: 0,
+  lod0: 0,
+  lod1: 0,
+  lod2: 0,
   dprCap: 1.5,
   shadowsEnabled: true,
   pauseWorld: false,

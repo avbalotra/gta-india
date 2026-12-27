@@ -114,7 +114,7 @@ export function RoadGraphDebug({ visible }: RoadGraphDebugProps) {
           node.x + Math.cos(a0) * node.radius, node.y + 0.95, node.z + Math.sin(a0) * node.radius,
           node.x + Math.cos(a1) * node.radius, node.y + 0.95, node.z + Math.sin(a1) * node.radius
         );
-        const col = node.kind === 'roundabout_node' ? [0.13, 0.83, 0.93] : [0.98, 0.75, 0.14];
+        const col = [0.98, 0.75, 0.14];
         lineCol.push(col[0], col[1], col[2], col[0], col[1], col[2]);
       }
     }
@@ -184,7 +184,7 @@ export function RoadGraphDebug({ visible }: RoadGraphDebugProps) {
           <mesh position={[0, 1.8, 0]}>
             <sphereGeometry args={[1.65, 10, 10]} />
             <meshBasicMaterial
-              color={node.kind === 'roundabout_node' ? '#22d3ee' : '#facc15'}
+              color="#facc15"
               depthTest={false}
               transparent
               opacity={0.95}

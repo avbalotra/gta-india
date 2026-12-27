@@ -1,3 +1,4 @@
+import { getActiveCity } from '../world/ActiveCity';
 import { getDrivableHeight } from '../world/RoadNetwork';
 import { upgradeState } from '../state/worldState';
 
@@ -45,12 +46,12 @@ export interface PaintOption {
 }
 
 export const PAINT_OPTIONS: PaintOption[] = [
-  { id: 'pearl_white', name: 'Himalayan White', color: '#f8fafc', cost: 0 },
-  { id: 'saffron', name: 'Saffron GT', color: '#ea580c', cost: 1200 },
-  { id: 'royal', name: 'Jaipur Cobalt', color: '#2563eb', cost: 1500 },
-  { id: 'emerald', name: 'Kerala Emerald', color: '#059669', cost: 2000 },
-  { id: 'crimson', name: 'Bombay Crimson', color: '#dc2626', cost: 3000 },
-  { id: 'gold', name: 'Imperial Gold', color: '#f59e0b', cost: 4500 },
+  { id: 'pearl_white', name: 'Pearl White', color: '#f8fafc', cost: 0 },
+  { id: 'saffron', name: 'Marigold Orange', color: '#ea580c', cost: 1200 },
+  { id: 'royal', name: 'Coastline Cobalt', color: '#2563eb', cost: 1500 },
+  { id: 'emerald', name: 'Monsoon Emerald', color: '#059669', cost: 2000 },
+  { id: 'crimson', name: 'Gulmohar Red', color: '#dc2626', cost: 3000 },
+  { id: 'gold', name: 'Brass Gold', color: '#f59e0b', cost: 4500 },
 ];
 
 export const BOOST_TIERS = [
@@ -59,115 +60,26 @@ export const BOOST_TIERS = [
   { tier: 3 as const, name: 'Apex Twin-Jet', cost: 5000, drainScale: 0.62, rechargeScale: 1.55, topSpeedBonus: 11 },
 ];
 
-// 4 Replayable Missions spanning North, Delhi, Rajasthan, Mumbai & Himalayas
-export const MISSIONS: MissionDef[] = [
-  {
-    id: 'courier_delhi_mumbai',
-    type: 'courier',
-    title: 'Express Parcel: Delhi → Mumbai',
-    shortLabel: 'Courier · West',
-    description: 'Deliver the express parcel past the Toll Plaza to Marine Drive.',
-    color: '#f59e0b',
-    startX: -14,
-    startZ: -172,
-    timeLimit: 68,
-    checkpointBonus: 6,
-    baseReward: 1800,
-    checkpoints: [
-      { x: -128, z: -225, radius: 13, label: 'Haryana Corridor' },
-      { x: -212, z: -232, radius: 13, label: 'Rajasthan Fort' },
-      { x: -306, z: -124, radius: 14, label: 'Gujarat Gate' },
-      { x: -206, z: -18, radius: 14, label: 'North Marine Drive' },
-      { x: -204, z: 52, radius: 14, label: 'Colaba Drop-Off' },
-    ],
-  },
-  {
-    id: 'courier_punjab_delhi',
-    type: 'courier',
-    title: 'Chai Express: Punjab → Delhi',
-    shortLabel: 'Chai Run',
-    description: 'Rush fresh masala chai from the Punjab plains straight to India Gate.',
-    color: '#fb923c',
-    startX: -108,
-    startZ: -298,
-    timeLimit: 40,
-    checkpointBonus: 5,
-    baseReward: 1200,
-    checkpoints: [
-      { x: -48, z: -310, radius: 13, label: 'GT Road' },
-      { x: 0, z: -272, radius: 13, label: 'North Gate Approach' },
-      { x: 0, z: -206, radius: 14, label: 'India Gate Plaza' },
-    ],
-  },
-  {
-    id: 'race_marine_drift',
-    type: 'race',
-    title: 'Marine Drive Drift Sprint',
-    shortLabel: 'Mumbai Race',
-    description: 'Hit the coastal apexes from North Mumbai down to Ratnagiri.',
-    color: '#38bdf8',
-    startX: -204,
-    startZ: -56,
-    timeLimit: 42,
-    checkpointBonus: 4,
-    baseReward: 2000,
-    medalTimes: { gold: 18, silver: 26, bronze: 38 },
-    checkpoints: [
-      { x: -206, z: -18, radius: 14, label: 'Sea Link Turn' },
-      { x: -216, z: 12, radius: 14, label: "Queen's Necklace" },
-      { x: -204, z: 52, radius: 14, label: 'Colaba Curve' },
-      { x: -180, z: 124, radius: 15, label: 'Konkan Finish' },
-    ],
-  },
-  {
-    id: 'race_himalayan_pass',
-    type: 'race',
-    title: 'Himalayan Hairpin Run',
-    shortLabel: 'Alpine Race',
-    description: 'Carve across the snow-capped summit pass into the eastern foothills.',
-    color: '#22d3ee',
-    startX: -88,
-    startZ: -424,
-    timeLimit: 48,
-    checkpointBonus: 5,
-    baseReward: 2500,
-    medalTimes: { gold: 22, silver: 32, bronze: 44 },
-    checkpoints: [
-      { x: -12, z: -446, radius: 14, label: 'Summit Arch' },
-      { x: 44, z: -388, radius: 14, label: 'Snow Ridge' },
-      { x: 124, z: -296, radius: 15, label: 'Foothills Finish' },
-    ],
-  },
-];
+// Side missions & pickups are populated generically from the active CityPack's story/waypoints (zero city names here!)
+export const MISSIONS: MissionDef[] = [];
+export const cashPickups: CashPickup[] = [];
 
-// 16 Scenic Free-Roam Cash & Stunt Pickups scattered across India!
-const RAW_PICKUPS: { id: string; x: number; z: number; value: number }[] = [
-  { id: 'pk_delhi_1', x: 0, z: -182, value: 300 },
-  { id: 'pk_delhi_2', x: 64, z: -238, value: 350 },
-  { id: 'pk_punjab_1', x: -78, z: -326, value: 400 },
-  { id: 'pk_punjab_2', x: -134, z: -356, value: 350 },
-  { id: 'pk_himalaya_1', x: -12, z: -446, value: 600 },
-  { id: 'pk_himalaya_2', x: 86, z: -342, value: 450 },
-  { id: 'pk_rajasthan_1', x: -242, z: -206, value: 500 },
-  { id: 'pk_rajasthan_2', x: -298, z: -185, value: 400 },
-  { id: 'pk_mumbai_1', x: -216, z: 12, value: 400 },
-  { id: 'pk_mumbai_2', x: -198, z: -2, value: 350 },
-  { id: 'pk_goa_1', x: -148, z: 212, value: 450 },
-  { id: 'pk_kerala_1', x: -74, z: 392, value: 400 },
-  { id: 'pk_cape_1', x: -18, z: 468, value: 650 },
-  { id: 'pk_east_1', x: 244, z: -83, value: 550 },
-  { id: 'pk_northeast_1', x: 380, z: -214, value: 600 },
-  { id: 'pk_deccan_1', x: 8, z: 35, value: 350 },
-];
-
-export const cashPickups: CashPickup[] = RAW_PICKUPS.map((p) => ({
-  id: p.id,
-  x: p.x,
-  z: p.z,
-  y: getDrivableHeight(p.x, p.z).height + 1.5,
-  value: p.value,
-  respawnTimer: 0,
-}));
+export function rebuildCityPickups() {
+  cashPickups.length = 0;
+  const city = getActiveCity();
+  const wps = city.story?.waypoints ?? [];
+  for (let i = 0; i < wps.length; i++) {
+    const wp = wps[i];
+    cashPickups.push({
+      id: `pk_${city.id}_${i}`,
+      x: wp.x,
+      z: wp.z,
+      y: getDrivableHeight(wp.x, wp.z).height + 1.5,
+      value: 300,
+      respawnTimer: 0,
+    });
+  }
+}
 
 export interface SaveData {
   cash: number;
