@@ -1,0 +1,284 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { getDrivableHeight } from '../world/RoadNetwork';
+import { MISSIONS, cashPickups, missionRuntime } from './MissionSystem';
+import { wantedRuntime } from './WantedSystem';
+import { skyState } from '../state/worldState';
+
+// Renders:
+// 1. Idle Mission Beacons (vertical light pillars + rotating horizontal rings)
+// 2. Active Mission Checkpoint Ring (tall pulsing emerald/gold archway + beacon)
+// 3. 16 Floating Cash & Stunt Pickup Rings (auto-hides during respawn cooldown)
+// 4. Pursuing Police Interceptor SUVs with alternating red/blue flashing roof sirens
+export function MissionMarkers() {
+  const idleBeaconRefs = useRef<(THREE.Group | null)[]>([]);
+  const idleRingRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const cpGroupRef = useRef<THREE.Group>(null);
+  const cpRingRef = useRef<THREE.Mesh>(null);
+  const cpBeamMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const pickupRefs = useRef<(THREE.Group | null)[]>([]);
+  const policeRefs = useRef<(THREE.Group | null)[]>([]);
+  const sirenRedMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const sirenBlueMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const policeHeadMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const policeTailMatRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  const beaconPositions = useMemo(
+    () =>
+      MISSIONS.map((m) => ({
+        ...m,
+        y: getDrivableHeight(m.startX, m.startZ).height,
+      })),
+    []
+  );
+
+  const shared = useMemo(() => {
+    const pillarGeo = new THREE.CylinderGeometry(2.6, 2.6, 36, 16, 1, true);
+    const groundRingGeo = new THREE.TorusGeometry(4.8, 0.28, 8, 28);
+    groundRingGeo.rotateX(Math.PI / 2);
+    const cpRingGeo = new THREE.TorusGeometry(6.8, 0.45, 10, 32);
+    const pickupGeo = new THREE.TorusGeometry(1.15, 0.26, 8, 18);
+    const pickupCoreGeo = new THREE.OctahedronGeometry(0.42, 0);
+    return { pillarGeo, groundRingGeo, cpRingGeo, pickupGeo, pickupCoreGeo };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      shared.pillarGeo.dispose();
+      shared.groundRingGeo.dispose();
+      shared.cpRingGeo.dispose();
+      shared.pickupGeo.dispose();
+      shared.pickupCoreGeo.dispose();
+    };
+  }, [shared]);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const activeId = missionRuntime.activeMission?.id ?? null;
+
+    // 1) Idle mission beacons (hide when that mission is active or any mission is running!)
+    for (let i = 0; i < beaconPositions.length; i++) {
+      const grp = idleBeaconRefs.current[i];
+      const ring = idleRingRefs.current[i];
+      if (!grp) continue;
+      const show = activeId === null;
+      grp.visible = show;
+      if (show && ring) {
+        ring.rotation.y = t * 1.1 + i;
+        const pulse = 1 + Math.sin(t * 3.2 + i) * 0.08;
+        ring.scale.set(pulse, 1, pulse);
+      }
+    }
+
+    // 2) Active mission next checkpoint beacon
+    const cpGrp = cpGroupRef.current;
+    if (cpGrp) {
+      const active = missionRuntime.activeMission;
+      const cp = active ? active.checkpoints[missionRuntime.checkpointIndex] : null;
+      if (active && cp) {
+        cpGrp.visible = true;
+        const cy = getDrivableHeight(cp.x, cp.z).height;
+        cpGrp.position.set(cp.x, cy, cp.z);
+        if (cpRingRef.current) {
+          cpRingRef.current.rotation.y = t * 1.8;
+          cpRingRef.current.position.y = 4.5 + Math.sin(t * 3.0) * 0.65;
+          const sc = 0.92 + Math.sin(t * 5.0) * 0.08;
+          cpRingRef.current.scale.setScalar(sc);
+        }
+        if (cpBeamMatRef.current) {
+          cpBeamMatRef.current.color.set(active.color);
+          cpBeamMatRef.current.opacity = 0.24 + Math.sin(t * 4.0) * 0.07;
+        }
+      } else {
+        cpGrp.visible = false;
+      }
+    }
+
+    // 3) Free-roam floating cash token rings
+    for (let i = 0; i < cashPickups.length; i++) {
+      const grp = pickupRefs.current[i];
+      if (!grp) continue;
+      const pk = cashPickups[i];
+      const available = pk.respawnTimer <= 0;
+      grp.visible = available;
+      if (available) {
+        grp.position.set(pk.x, pk.y + Math.sin(t * 2.8 + i) * 0.42, pk.z);
+        grp.rotation.y = t * 2.1 + i * 0.6;
+      }
+    }
+
+    // 4) Police Interceptors + flashing red/blue siren bars
+    const dusk = Math.max(0, Math.min(1, (0.20 - skyState.sunElevation) / 0.25 + skyState.nightFactor * 0.55));
+    const flash = Math.sin(t * 16.0) > 0;
+    if (policeHeadMatRef.current) {
+      const hv = 0.5 + dusk * 0.5;
+      policeHeadMatRef.current.color.setRGB(hv, hv * 0.96, hv * 0.85);
+    }
+    if (policeTailMatRef.current) {
+      policeTailMatRef.current.color.setRGB(0.65 + dusk * 0.35, 0.08, 0.08);
+    }
+
+    for (let i = 0; i < wantedRuntime.policeUnits.length; i++) {
+      const u = wantedRuntime.policeUnits[i];
+      const grp = policeRefs.current[i];
+      if (!grp) continue;
+      grp.visible = u.active;
+      if (u.active) {
+        grp.position.set(u.x, u.y, u.z);
+        grp.rotation.set(u.pitch, u.heading, 0, 'YXZ');
+        const red = sirenRedMats.current[i];
+        const blue = sirenBlueMats.current[i];
+        if (red) red.color.set(flash ? '#ff2a2a' : '#450a0a');
+        if (blue) blue.color.set(!flash ? '#3b82f6' : '#0c1f4a');
+      }
+    }
+  });
+
+  return (
+    <group name="gameplay-markers">
+      {/* 1. Idle Mission Start Beacons */}
+      {beaconPositions.map((m, i) => (
+        <group
+          key={m.id}
+          ref={(el) => {
+            idleBeaconRefs.current[i] = el;
+          }}
+          position={[m.startX, m.y, m.startZ]}
+        >
+          <mesh geometry={shared.pillarGeo} position={[0, 18, 0]}>
+            <meshBasicMaterial
+              color={m.color}
+              transparent
+              opacity={0.14}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh
+            ref={(el) => {
+              idleRingRefs.current[i] = el;
+            }}
+            geometry={shared.groundRingGeo}
+            position={[0, 0.45, 0]}
+          >
+            <meshBasicMaterial color={m.color} transparent opacity={0.85} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* 2. Active Mission Checkpoint Arch Ring */}
+      <group ref={cpGroupRef} visible={false}>
+        <mesh geometry={shared.pillarGeo} position={[0, 20, 0]} scale={[1.6, 1.35, 1.6]}>
+          <meshBasicMaterial
+            ref={cpBeamMatRef}
+            color="#34d399"
+            transparent
+            opacity={0.26}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        <mesh ref={cpRingRef} geometry={shared.cpRingGeo} position={[0, 4.5, 0]}>
+          <meshBasicMaterial color="#fde047" />
+        </mesh>
+      </group>
+
+      {/* 3. Free-Roam Floating ₹ Token Rings */}
+      {cashPickups.map((pk, i) => (
+        <group
+          key={pk.id}
+          ref={(el) => {
+            pickupRefs.current[i] = el;
+          }}
+          position={[pk.x, pk.y, pk.z]}
+        >
+          <mesh geometry={shared.pickupGeo}>
+            <meshStandardMaterial color="#facc15" metalness={0.85} roughness={0.2} emissive="#ca8a04" emissiveIntensity={0.45} />
+          </mesh>
+          <mesh geometry={shared.pickupCoreGeo}>
+            <meshBasicMaterial color="#fef9c3" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* 4. Police Interceptor Chasers (up to 2 active units) */}
+      {wantedRuntime.policeUnits.map((u, i) => (
+        <group
+          key={u.id}
+          ref={(el) => {
+            policeRefs.current[i] = el;
+          }}
+          visible={false}
+        >
+          {/* Crisp white & navy Indian Police Interceptor body */}
+          <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.95, 0.78, 4.4]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.28} metalness={0.4} />
+          </mesh>
+          {/* Navy lower stripe & hood trim */}
+          <mesh position={[0, 0.56, 0]}>
+            <boxGeometry args={[1.99, 0.28, 4.44]} />
+            <meshStandardMaterial color="#0f2952" roughness={0.35} metalness={0.3} />
+          </mesh>
+          {/* Cabin greenhouse */}
+          <mesh position={[0, 1.28, 0.2]} castShadow>
+            <boxGeometry args={[1.68, 0.58, 2.3]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.12} metalness={0.85} />
+          </mesh>
+          {/* White roof cap */}
+          <mesh position={[0, 1.6, 0.2]}>
+            <boxGeometry args={[1.62, 0.08, 2.15]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+          </mesh>
+          {/* Flashing Red & Blue Siren Lightbar */}
+          <mesh position={[-0.4, 1.78, 0.05]}>
+            <boxGeometry args={[0.68, 0.22, 0.34]} />
+            <meshBasicMaterial
+              ref={(el) => {
+                sirenRedMats.current[i] = el;
+              }}
+              color="#ff2a2a"
+            />
+          </mesh>
+          <mesh position={[0.4, 1.78, 0.05]}>
+            <boxGeometry args={[0.68, 0.22, 0.34]} />
+            <meshBasicMaterial
+              ref={(el) => {
+                sirenBlueMats.current[i] = el;
+              }}
+              color="#3b82f6"
+            />
+          </mesh>
+          {/* 4 Wheels */}
+          {[
+            [-0.95, -1.35],
+            [0.95, -1.35],
+            [-0.95, 1.35],
+            [0.95, 1.35],
+          ].map(([wx, wz], wi) => (
+            <mesh key={wi} position={[wx, 0.36, wz]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.36, 0.36, 0.26, 12]} />
+              <meshStandardMaterial color="#111827" roughness={0.9} />
+            </mesh>
+          ))}
+          {/* Headlights & Taillights */}
+          {[-0.65, 0.65].map((hx) => (
+            <mesh key={hx} position={[hx, 0.72, -2.22]}>
+              <boxGeometry args={[0.38, 0.14, 0.06]} />
+              <meshBasicMaterial ref={hx < 0 ? policeHeadMatRef : undefined} color="#fffef0" />
+            </mesh>
+          ))}
+          {[-0.66, 0.66].map((tx) => (
+            <mesh key={tx} position={[tx, 0.74, 2.22]}>
+              <boxGeometry args={[0.4, 0.14, 0.06]} />
+              <meshBasicMaterial ref={tx < 0 ? policeTailMatRef : undefined} color="#ff2a2a" />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}

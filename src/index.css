@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    background: #070b14;
+  }
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(10, 15, 28, 0.56), rgba(10, 15, 28, 0.38));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@keyframes region-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    letter-spacing: 0.38em;
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0.24em;
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0.24em;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    letter-spacing: 0.28em;
+  }
+}
+
+.animate-region-banner {
+  animation: region-slide-in 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes line-expand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  22% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+}
+
+.animate-line-expand {
+  animation: line-expand 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes loading-glide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-glide 1.35s ease-in-out infinite;
+}
+
+/* Subtle velocity radial vignette — opacity modulated directly in rAF during boost/high speed */
+.speed-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 48%,
+    rgba(7, 11, 20, 0.32) 78%,
+    rgba(251, 146, 60, 0.22) 100%
+  );
+}
+
+.rp-shadow {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72), 0 0 18px rgba(0, 0, 0, 0.36);
+}
+
+.rp-drop {
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.65));
+}
+
+.speed-lines {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg 11deg,
+    rgba(255, 245, 224, 0.14) 11.4deg 12deg
+  );
+  -webkit-mask-image: radial-gradient(circle at center, transparent 42%, black 88%);
+  mask-image: radial-gradient(circle at center, transparent 42%, black 88%);
+}

@@ -1,0 +1,327 @@
+import { useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { skyState, vehicleState } from '../state/worldState';
+import type { TimePreset } from '../state/worldState';
+
+const SKY_VERTEX_SHADER = /* glsl */ `
+  varying vec3 vWorldDir;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldDir = normalize(position);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const SKY_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec3 vWorldDir;
+  uniform vec3 uSunDir;
+  uniform vec3 uMoonDir;
+  uniform vec3 uZenithColor;
+  uniform vec3 uHorizonColor;
+  uniform vec3 uGroundColor;
+  uniform vec3 uSunTint;
+  uniform float uNightFactor;
+  uniform float uGoldenFactor;
+  uniform float uTime;
+
+  float hash3(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
+    float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
+    float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+    float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float fbmClouds(vec2 uv) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += noise2(uv) * a;
+      uv = uv * 2.07 + vec2(1.7, 9.2);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 dir = normalize(vWorldDir);
+    float h = clamp(dir.y, -1.0, 1.0);
+
+    // Sky vertical gradient
+    float gradPow = pow(clamp(h, 0.0, 1.0), 0.52);
+    vec3 col = mix(uHorizonColor, uZenithColor, gradPow);
+
+    // Lower hemisphere blend below horizon
+    if (h < 0.0) {
+      col = mix(uHorizonColor, uGroundColor, clamp(-h * 4.5, 0.0, 1.0));
+    }
+
+    // Warm Mie glow around the sun horizon direction during golden hour / dawn
+    float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+    float sunGlow = pow(sunDot, 5.0) * (0.35 + uGoldenFactor * 0.65) * (1.0 - uNightFactor * 0.85);
+    col += uSunTint * sunGlow * 0.55;
+
+    // Crisp sun disk + halo
+    float sunHalo = pow(sunDot, 90.0) * 0.9 * (1.0 - uNightFactor);
+    float sunDisk = smoothstep(0.9985, 0.9994, sunDot) * 2.6 * (1.0 - uNightFactor);
+    col += uSunTint * (sunHalo + sunDisk);
+
+    // Moon disk & soft halo at night
+    float moonDot = max(dot(dir, normalize(uMoonDir)), 0.0);
+    float moonHalo = pow(moonDot, 120.0) * 0.35 * uNightFactor;
+    float moonDisk = smoothstep(0.9986, 0.9993, moonDot) * 1.45 * uNightFactor;
+    col += vec3(0.84, 0.91, 1.0) * (moonHalo + moonDisk);
+
+    // Procedural drifting stylized clouds
+    if (h > 0.04) {
+      vec2 cuv = dir.xz / (h + 0.18) * 1.45 + vec2(uTime * 0.012, uTime * 0.005);
+      float c = fbmClouds(cuv);
+      float cloudMask = smoothstep(0.50, 0.78, c) * smoothstep(0.04, 0.28, h);
+      vec3 cloudDay = mix(vec3(0.98, 0.99, 1.0), uSunTint * 1.08, uGoldenFactor * 0.75 + pow(sunDot, 3.0) * 0.35);
+      vec3 cloudNight = vec3(0.11, 0.16, 0.26);
+      vec3 cloudCol = mix(cloudDay, cloudNight, uNightFactor);
+      col = mix(col, cloudCol, cloudMask * 0.55);
+    }
+
+    // Subtle crisp twinkling stars at twilight & night
+    if (h > 0.06 && uNightFactor > 0.15) {
+      vec3 cell = floor(dir * 260.0);
+      float starRand = hash3(cell);
+      if (starRand > 0.9945) {
+        float twinkle = 0.65 + 0.35 * sin(uTime * 2.5 + starRand * 100.0);
+        float starFade = smoothstep(0.06, 0.35, h) * smoothstep(0.15, 0.78, uNightFactor);
+        col += vec3(0.92, 0.95, 1.0) * twinkle * starFade * 1.3;
+      }
+    }
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+interface DayNightSkyProps {
+  preset: TimePreset;
+  quality: 'low' | 'medium' | 'high';
+}
+
+export function DayNightSky({ preset, quality }: DayNightSkyProps) {
+  const { scene } = useThree();
+  const skyMeshRef = useRef<THREE.Mesh>(null);
+  const skyMatRef = useRef<THREE.ShaderMaterial>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight>(null);
+  const hemiLightRef = useRef<THREE.HemisphereLight>(null);
+  const fogRef = useRef<THREE.FogExp2>(null);
+
+  const uniforms = useMemo(
+    () => ({
+      uSunDir: { value: new THREE.Vector3(-0.94, 0.18, 0.28) },
+      uMoonDir: { value: new THREE.Vector3(0.94, -0.18, -0.28) },
+      uZenithColor: { value: new THREE.Color('#27477a') },
+      uHorizonColor: { value: new THREE.Color('#f4a261') },
+      uGroundColor: { value: new THREE.Color('#2b2025') },
+      uSunTint: { value: new THREE.Color('#ffaf61') },
+      uNightFactor: { value: 0.25 },
+      uGoldenFactor: { value: 0.9 },
+      uTime: { value: 0 },
+    }),
+    []
+  );
+
+  // Reusable Color instances so useFrame produces zero GC allocations
+  const tmp = useMemo(
+    () => ({
+      zenith: new THREE.Color(),
+      horizon: new THREE.Color(),
+      ground: new THREE.Color(),
+      sunTint: new THREE.Color(),
+      sunLightCol: new THREE.Color(),
+      hemiSky: new THREE.Color(),
+      hemiGround: new THREE.Color(),
+      dayZenith: new THREE.Color('#3b93e0'),
+      goldZenith: new THREE.Color('#2f3d73'),
+      nightZenith: new THREE.Color('#071022'),
+      dayHorizon: new THREE.Color('#d2ebfc'),
+      goldHorizon: new THREE.Color('#f59a5d'),
+      nightHorizon: new THREE.Color('#14233d'),
+      daySun: new THREE.Color('#fff5db'),
+      goldSun: new THREE.Color('#ff9d4a'),
+      nightMoon: new THREE.Color('#8ab6f2'),
+      dayGround: new THREE.Color('#a49476'),
+      goldGround: new THREE.Color('#5c4132'),
+      nightGround: new THREE.Color('#0b1322'),
+      nightHemiSky: new THREE.Color('#27406b'),
+    }),
+    []
+  );
+
+  useFrame(({ camera }, delta) => {
+    const dt = Math.min(delta, 0.05);
+
+    // Smoothly shift time-of-day toward preset target or continuously cycle
+    if (preset === 'auto') {
+      skyState.timeOfDay = (skyState.timeOfDay + dt * 0.28) % 24;
+    } else {
+      const target =
+        preset === 'dawn'
+          ? 6.45
+          : preset === 'day'
+            ? 11.0
+            : preset === 'golden'
+              ? 17.65
+              : 22.1;
+      let diff = target - skyState.timeOfDay;
+      if (diff > 12) diff -= 24;
+      if (diff < -12) diff += 24;
+      skyState.timeOfDay = (skyState.timeOfDay + diff * Math.min(1, dt * 3.2) + 24) % 24;
+    }
+
+    // Map 24h clock to solar arc (11:00 = crisp high-angle Indian afternoon sun!)
+    const angle = ((skyState.timeOfDay - 6) / 24) * Math.PI * 2;
+    const sunX = Math.cos(angle);
+    const sunY = Math.sin(angle);
+    const sunZ = 0.42; // high-angle warm sun casting palm & SUV shadows right across the asphalt!
+    const len = Math.hypot(sunX, sunY, sunZ) || 1;
+    const sdx = sunX / len;
+    const sdy = sunY / len;
+    const sdz = sunZ / len;
+
+    skyState.sunElevation = sdy;
+    skyState.sunDirX = sdx;
+    skyState.sunDirY = sdy;
+    skyState.sunDirZ = sdz;
+
+    // Night factor: 0 when sun well above horizon, 1 when sun well below
+    const nightFactor = THREE.MathUtils.clamp(1 - THREE.MathUtils.smoothstep(sdy, -0.22, 0.14), 0, 1);
+    skyState.nightFactor = nightFactor;
+    const goldenFactor = Math.max(0, 1 - Math.abs(sdy - 0.13) / 0.27) * (1 - nightFactor * 0.5);
+
+    // Blend sky palette
+    tmp.zenith
+      .copy(tmp.dayZenith)
+      .lerp(tmp.goldZenith, goldenFactor * 0.85)
+      .lerp(tmp.nightZenith, nightFactor);
+    tmp.horizon
+      .copy(tmp.dayHorizon)
+      .lerp(tmp.goldHorizon, goldenFactor * 0.94)
+      .lerp(tmp.nightHorizon, nightFactor);
+    tmp.sunTint
+      .copy(tmp.daySun)
+      .lerp(tmp.goldSun, goldenFactor * 0.92)
+      .lerp(tmp.nightMoon, nightFactor);
+    tmp.ground
+      .copy(tmp.dayGround)
+      .lerp(tmp.goldGround, goldenFactor * 0.8)
+      .lerp(tmp.nightGround, nightFactor);
+
+    // Update sky dome anchored around camera
+    if (skyMeshRef.current) {
+      skyMeshRef.current.position.copy(camera.position);
+    }
+    if (skyMatRef.current) {
+      const u = skyMatRef.current.uniforms;
+      u.uSunDir.value.set(sdx, sdy, sdz);
+      u.uMoonDir.value.set(-sdx, Math.abs(sdy) * 0.65 + 0.35, -sdz).normalize();
+      u.uZenithColor.value.copy(tmp.zenith);
+      u.uHorizonColor.value.copy(tmp.horizon);
+      u.uGroundColor.value.copy(tmp.ground);
+      u.uSunTint.value.copy(tmp.sunTint);
+      u.uNightFactor.value = nightFactor;
+      u.uGoldenFactor.value = goldenFactor;
+      u.uTime.value += dt;
+    }
+
+    // Update directional sun/moon light snapping around car so shadows stay razor sharp without crawling!
+    if (sunLightRef.current) {
+      const isNight = nightFactor > 0.62;
+      const lx = isNight ? -sdx : sdx;
+      const ly = isNight ? Math.max(0.45, Math.abs(sdy)) : Math.max(0.18, sdy);
+      const lz = isNight ? -sdz : sdz;
+
+      // Snap shadow camera center to 4-unit grid near player
+      const cx = Math.round(vehicleState.x / 4) * 4;
+      const cz = Math.round(vehicleState.z / 4) * 4;
+      sunLightRef.current.position.set(cx + lx * 160, vehicleState.y + ly * 160, cz + lz * 160);
+      sunLightRef.current.target.position.set(cx, vehicleState.y, cz);
+      sunLightRef.current.target.updateMatrixWorld();
+
+      tmp.sunLightCol
+        .copy(tmp.daySun)
+        .lerp(tmp.goldSun, goldenFactor * 0.85)
+        .lerp(tmp.nightMoon, nightFactor);
+      sunLightRef.current.color.copy(tmp.sunLightCol);
+      sunLightRef.current.intensity = THREE.MathUtils.lerp(
+        2.95 - goldenFactor * 0.35,
+        0.78,
+        nightFactor
+      );
+    }
+
+    // Hemisphere sky/ground ambient bounce (airy sun-drenched pale-blue daylight sky fill!)
+    if (hemiLightRef.current) {
+      tmp.hemiSky.copy(tmp.dayHorizon).lerp(tmp.goldHorizon, goldenFactor * 0.6).lerp(tmp.nightHemiSky, nightFactor);
+      tmp.hemiGround.copy(tmp.ground);
+      hemiLightRef.current.color.copy(tmp.hemiSky);
+      hemiLightRef.current.groundColor.copy(tmp.hemiGround);
+      hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.18, 0.44, nightFactor);
+    }
+
+    // Matching exponential fog & background for pale-blue afternoon atmospheric haze
+    if (fogRef.current) {
+      fogRef.current.color.copy(tmp.horizon);
+      fogRef.current.density = 0.00058 + nightFactor * 0.00038 + goldenFactor * 0.00024;
+    }
+    if (scene.background instanceof THREE.Color) {
+      scene.background.copy(tmp.horizon);
+    }
+  });
+
+  return (
+    <>
+      <color attach="background" args={['#d2ebfc']} />
+      <fogExp2 ref={fogRef} attach="fog" args={['#d2ebfc', 0.00058]} />
+
+      {/* Dynamic atmospheric sky dome with sun, moon, drifting clouds & stars */}
+      <mesh ref={skyMeshRef} frustumCulled={false}>
+        <sphereGeometry args={[3200, 32, 24]} />
+        <shaderMaterial
+          ref={skyMatRef}
+          vertexShader={SKY_VERTEX_SHADER}
+          fragmentShader={SKY_FRAGMENT_SHADER}
+          uniforms={uniforms}
+          side={THREE.BackSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Sun / Moon directional key light with quality-scaled crisp soft PCF shadows */}
+      <directionalLight
+        ref={sunLightRef}
+        castShadow={quality !== 'low'}
+        intensity={2.35}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-camera-left={-110}
+        shadow-camera-right={110}
+        shadow-camera-top={110}
+        shadow-camera-bottom={-110}
+        shadow-camera-near={10}
+        shadow-camera-far={440}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.08}
+      />
+
+      {/* Ambient hemisphere bounce light */}
+      <hemisphereLight ref={hemiLightRef} args={['#ffd4a8', '#4f3e34', 0.85]} />
+    </>
+  );
+}
