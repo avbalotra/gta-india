@@ -546,12 +546,6 @@ export function PlayerController({
 
   return (
     <group ref={carRootRef} position={[vehicleState.x, vehicleState.y, vehicleState.z]}>
-      {/* Grounded crisp contact shadow */}
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.75, 5.1]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.38} depthWrite={false} />
-      </mesh>
-
       {/* Headlight road projection decal right ahead of the bumper */}
       <mesh position={[0, 0.08, -9.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[7.4, 15.5]} />
