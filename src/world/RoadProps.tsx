@@ -1,33 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { hash2 } from './Biomes';
-import { ROAD_SEGMENTS, getTerrainHeight } from './RoadNetwork';
 import {
   TOLL_PLAZA_ARC,
-  getMainHighwayLength,
   registerStaticCollider,
-  sampleRoadAtArcLength,
   unregisterStaticCollidersByPrefix,
 } from './TrafficSystem';
+import { HIGHWAY_GANTRIES, getWorldPropLayout } from './WorldPropLayout';
 import { skyState } from '../state/worldState';
-
-interface GantryDef {
-  targetX: number;
-  targetZ: number;
-  lineTop: string;
-  lineBot: string;
-}
-
-const HIGHWAY_GANTRIES: GantryDef[] = [
-  { targetX: -96, targetZ: -292, lineTop: '← DELHI 45 KM', lineBot: 'CHANDIGARH ↑  ·  NH-44' },
-  { targetX: -206, targetZ: -64, lineTop: 'MUMBAI →', lineBot: 'MARINE DRIVE  ·  22 KM' },
-  { targetX: -268, targetZ: -212, lineTop: 'JAIPUR · THAR →', lineBot: 'RAJASTHAN HIGHWAY' },
-  { targetX: -148, targetZ: 210, lineTop: 'GOA · KOCHI ↓', lineBot: 'KANYAKUMARI  ·  NH-66' },
-  { targetX: 222, targetZ: 6, lineTop: 'KOLKATA →', lineBot: 'HOWRAH DELTA BRIDGE' },
-  { targetX: 62, targetZ: -380, lineTop: 'SHIMLA · LEH ↑', lineBot: 'HIMALAYAN PASS' },
-  { targetX: -48, targetZ: 432, lineTop: 'KANYAKUMARI', lineBot: 'SOUTHERN CAPE  ·  NH-44' },
-];
 
 function createHighwaySignTexture(lineTop: string, lineBot: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -110,9 +90,6 @@ interface Placement {
   y: number;
   z: number;
   rotY: number;
-  sx?: number;
-  sy?: number;
-  sz?: number;
 }
 
 export function RoadProps() {
@@ -129,124 +106,17 @@ export function RoadProps() {
     return { signTextures, tollTex, dhabaTex };
   }, []);
 
-  // Compute all grounded prop coordinates strictly OUTSIDE drivable lanes
+  // Load grounded props validated via the shared road-graph & prop-radius layout registry
   const propsData = useMemo(() => {
-    const totalLen = getMainHighwayLength();
-    const scratch = { x: 0, y: 0, z: 0, tx: 0, tz: 1, halfWidth: 6.2, pitch: 0 };
-
-    // 1) Overhead highway gantries snapped to exact graph edge samples (never inside junctions!)
-    const allMainSamples = ROAD_SEGMENTS.filter(
-      (s) =>
-        s.id === 'hwy_rajasthan_mumbai' ||
-        s.id === 'marine_drive' ||
-        s.id === 'hwy_konkan_south' ||
-        s.id === 'hwy_east_delta' ||
-        s.id === 'hwy_himalaya_pass' ||
-        s.id === 'hwy_punjab_delhi'
-    ).flatMap((s) => s.samples);
-
-    const gantries = HIGHWAY_GANTRIES.map((g, idx) => {
-      let best = allMainSamples[0];
-      let bestD = Infinity;
-      for (const s of allMainSamples) {
-        const d = Math.hypot(s.x - g.targetX, s.z - g.targetZ);
-        if (d < bestD) {
-          bestD = d;
-          best = s;
-        }
-      }
-      return {
-        idx,
-        x: best.x,
-        y: best.y,
-        z: best.z,
-        rotY: Math.atan2(-best.tx, -best.tz),
-        span: best.halfWidth * 2 + 3.2,
-      };
-    });
-
-    // 2) Yellow-and-black kilometer stones spaced evenly along outer left highway edge
-    const kmStones: Placement[] = [];
-    for (let s = 35; s < totalLen - 20; s += 54) {
-      sampleRoadAtArcLength('main_highway', s, scratch);
-      // Skip river bridge and Marine Drive seawall
-      if (Math.hypot(scratch.x - 244, scratch.z + 83) < 42) continue;
-      if (scratch.x < -196 && scratch.z > -42 && scratch.z < 66) continue;
-      const rx = -scratch.tz;
-      const rz = scratch.tx;
-      const px = scratch.x - rx * (scratch.halfWidth + 1.45);
-      const pz = scratch.z - rz * (scratch.halfWidth + 1.45);
-      const y = getTerrainHeight(px, pz);
-      kmStones.push({
-        x: px,
-        y: Math.max(scratch.y - 0.1, y),
-        z: pz,
-        rotY: Math.atan2(-scratch.tx, -scratch.tz),
-      });
-    }
-
-    // 3) Roadside Chai Stalls / Dhaba Canopies tucked safely 6m off asphalt
-    const dhabaTargets = [
-      { x: -115, z: -292, side: 1, awning: '#0284c7' }, // Punjab plains
-      { x: -135, z: -365, side: -1, awning: '#ea580c' }, // Upper Punjab
-      { x: -66, z: -222, side: 1, awning: '#dc2626' }, // Delhi outskirts
-      { x: -245, z: -215, side: 1, awning: '#d97706' }, // Rajasthan highway
-      { x: -282, z: -135, side: -1, awning: '#0f766e' }, // Gujarat approach
-      { x: -158, z: 192, side: 1, awning: '#2563eb' }, // Goa coastal stretch
-      { x: -86, z: 365, side: 1, awning: '#15803d' }, // Kerala palm stop
-      { x: 185, z: 45, side: -1, awning: '#c026d3' }, // Odisha / Kolkata approach
-      { x: 312, z: -168, side: 1, awning: '#ea580c' }, // Northeast hill chai stop
-    ];
-    const dhabas = dhabaTargets.map((dt, idx) => {
-      let best = allMainSamples[0];
-      let bestD = Infinity;
-      for (const s of allMainSamples) {
-        const d = Math.hypot(s.x - dt.x, s.z - dt.z);
-        if (d < bestD) {
-          bestD = d;
-          best = s;
-        }
-      }
-      const rx = -best.tz;
-      const rz = best.tx;
-      const px = best.x + rx * dt.side * (best.halfWidth + 6.4);
-      const pz = best.z + rz * dt.side * (best.halfWidth + 6.4);
-      const y = getTerrainHeight(px, pz);
-      return {
-        idx,
-        x: px,
-        y: Math.max(2.0, y),
-        z: pz,
-        // Face toward the highway road!
-        rotY: Math.atan2(best.x - px, best.z - pz),
-        awning: dt.awning,
-        jitter: hash2(idx, 19),
-      };
-    });
-
-    // 4) Blinking amber cat's-eye road reflectors along mountain pass curves, Marine Drive, Sea Link & Bridge
-    const reflectors: Placement[] = [];
-    for (const seg of ROAD_SEGMENTS) {
-      if (seg.id !== 'hwy_himalaya_pass' && seg.id !== 'marine_drive' && seg.id !== 'mumbai_sealink' && seg.id !== 'hwy_east_delta') continue;
-      for (let i = 0; i < seg.samples.length; i += 2) {
-        const s = seg.samples[i];
-        const isMountain = s.z < -335;
-        const isMarine = s.kind === 'marine' || s.kind === 'sealink';
-        if (!isMountain && !isMarine && !s.isBridge) continue;
-        const rx = -s.tz;
-        const rz = s.tx;
-        reflectors.push({ x: s.x, y: s.y + 0.19, z: s.z, rotY: 0 });
-        if (isMountain || isMarine) {
-          reflectors.push({ x: s.x + rx * (s.halfWidth - 0.55), y: s.y + 0.19, z: s.z + rz * (s.halfWidth - 0.55), rotY: 0 });
-          reflectors.push({ x: s.x - rx * (s.halfWidth - 0.55), y: s.y + 0.19, z: s.z - rz * (s.halfWidth - 0.55), rotY: 0 });
-        }
-      }
-    }
-
-    // Toll Plaza transform
+    const layout = getWorldPropLayout();
     const tollRotY = Math.atan2(-TOLL_PLAZA_ARC.tx, -TOLL_PLAZA_ARC.tz);
-
-    return { gantries, kmStones, dhabas, reflectors, tollRotY };
+    return {
+      gantries: layout.gantries,
+      kmStones: layout.kmStones as Placement[],
+      dhabas: layout.dhabas,
+      reflectors: layout.reflectors as Placement[],
+      tollRotY,
+    };
   }, []);
 
   // Register Toll Plaza outer pillar colliders (leaving wide 5m lanes open through center!)

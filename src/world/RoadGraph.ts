@@ -80,6 +80,7 @@ export const INDIA_GATE_CENTER = { x: 0, z: -238, y: 6.0 };
 export const ROUNDABOUT_RADIUS = 28;
 export const BRIDGE_CENTER = { x: 244, z: -83 };
 export const ROAD_SURFACE_LIFT = 0.14;
+export const KERB_WIDTH = 0.42;
 
 // --- 1. GRAPH NODE DEFINITIONS (All junctions & roundabout T-nodes) ---
 interface RawNodeDef {
@@ -1022,6 +1023,118 @@ export function findNearestNode(x: number, z: number): { dist: number; node: Roa
   return { dist: bestD, node: best };
 }
 
+// Exact point-to-segment spatial hash for O(1) prop-vs-road clearance checks (zero chord error!)
+interface RoadSegmentRef {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  halfWidth: number;
+  edgeId: string;
+}
+const SEG_CELL = 24;
+const segGrid = new Map<string, RoadSegmentRef[]>();
+
+for (const edge of ROAD_GRAPH.edges) {
+  for (let i = 0; i < edge.samples.length - 1; i++) {
+    const a = edge.samples[i];
+    const b = edge.samples[i + 1];
+    const ref: RoadSegmentRef = {
+      ax: a.x,
+      az: a.z,
+      bx: b.x,
+      bz: b.z,
+      halfWidth: edge.halfWidth,
+      edgeId: edge.id,
+    };
+    const pad = edge.halfWidth + KERB_WIDTH + 6;
+    const minCx = Math.floor((Math.min(a.x, b.x) - pad) / SEG_CELL);
+    const maxCx = Math.floor((Math.max(a.x, b.x) + pad) / SEG_CELL);
+    const minCz = Math.floor((Math.min(a.z, b.z) - pad) / SEG_CELL);
+    const maxCz = Math.floor((Math.max(a.z, b.z) + pad) / SEG_CELL);
+    for (let cx = minCx; cx <= maxCx; cx++) {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        const key = `${cx},${cz}`;
+        let bucket = segGrid.get(key);
+        if (!bucket) {
+          bucket = [];
+          segGrid.set(key, bucket);
+        }
+        bucket.push(ref);
+      }
+    }
+  }
+}
+
+function distToSegmentSq(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
+  const vx = bx - ax;
+  const vz = bz - az;
+  const lenSq = vx * vx + vz * vz;
+  if (lenSq < 1e-8) return (px - ax) * (px - ax) + (pz - az) * (pz - az);
+  const t = clamp(((px - ax) * vx + (pz - az) * vz) / lenSq, 0, 1);
+  const cx = ax + vx * t;
+  const cz = az + vz * t;
+  return (px - cx) * (px - cx) + (pz - cz) * (pz - cz);
+}
+
+// Check a circle (x, z, radius) against ALL junction node slabs (+ kerb) and ALL nearby road edges (+ kerb)
+export function isClearOfRoadGraph(x: number, z: number, radius: number, pad = 0): boolean {
+  // 1) Check every junction node slab footprint + exterior fillet kerb
+  for (let i = 0; i < ROAD_GRAPH.nodes.length; i++) {
+    const n = ROAD_GRAPH.nodes[i];
+    const minDist = n.radius + KERB_WIDTH + radius + pad;
+    const dx = x - n.x;
+    const dz = z - n.z;
+    if (dx * dx + dz * dz < minDist * minDist) return false;
+  }
+
+  // 2) Check every road edge segment overlapping the query circle's cells (handles large radii cleanly!)
+  const searchR = radius + pad;
+  const minCx = Math.floor((x - searchR) / SEG_CELL);
+  const maxCx = Math.floor((x + searchR) / SEG_CELL);
+  const minCz = Math.floor((z - searchR) / SEG_CELL);
+  const maxCz = Math.floor((z + searchR) / SEG_CELL);
+
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    for (let cz = minCz; cz <= maxCz; cz++) {
+      const bucket = segGrid.get(`${cx},${cz}`);
+      if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const seg = bucket[i];
+        const minDist = seg.halfWidth + KERB_WIDTH + radius + pad;
+        if (distToSegmentSq(x, z, seg.ax, seg.az, seg.bx, seg.bz) < minDist * minDist) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+// Minimum signed clearance from road edges & junction slabs (outside kerb = positive)
+export function getRoadGraphClearance(x: number, z: number): number {
+  let minClear = Infinity;
+  for (let i = 0; i < ROAD_GRAPH.nodes.length; i++) {
+    const n = ROAD_GRAPH.nodes[i];
+    const c = Math.hypot(x - n.x, z - n.z) - (n.radius + KERB_WIDTH);
+    if (c < minClear) minClear = c;
+  }
+  const cx0 = Math.floor(x / SEG_CELL);
+  const cz0 = Math.floor(z / SEG_CELL);
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      const bucket = segGrid.get(`${cx0 + dx},${cz0 + dz}`);
+      if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const seg = bucket[i];
+        const c = Math.sqrt(distToSegmentSq(x, z, seg.ax, seg.az, seg.bx, seg.bz)) - (seg.halfWidth + KERB_WIDTH);
+        if (c < minClear) minClear = c;
+      }
+    }
+  }
+  return minClear;
+}
+
 export function findNearestRoad(x: number, z: number): {
   dist: number;
   sample: EdgeSample | null;
@@ -1283,7 +1396,7 @@ export function buildMergedKerbsGeometry(): THREE.BufferGeometry {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
-  const kerbW = 0.42;
+  const kerbW = KERB_WIDTH;
   const kerbH = 0.14;
   const kerbDrop = 0.9;
 
@@ -1542,7 +1655,7 @@ export function buildMarineDrivePromenade(): THREE.BufferGeometry {
 
   for (let i = 0; i < marine.samples.length; i++) {
     const s = marine.samples[i];
-    const innerDist = s.halfWidth + 0.42; // starts cleanly OUTSIDE the kerb!
+    const innerDist = s.halfWidth + KERB_WIDTH; // starts cleanly OUTSIDE the kerb!
     const outerDist = s.halfWidth + 6.8;
     const v = s.distAlong / 12;
     const yTop = s.y + ROAD_SURFACE_LIFT + 0.16;
