@@ -1,8 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { skyState, vehicleState } from '../state/worldState';
 import type { TimePreset } from '../state/worldState';
+
+const SHADOW_HALF = 56; // 112x112 world-unit shadow frustum fitted tightly around the player
+const SHADOW_DIST = 140;
 
 const SKY_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldDir;
@@ -138,7 +141,7 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
     []
   );
 
-  // Reusable Color instances so useFrame produces zero GC allocations
+  // Reusable Color & Vector instances so useFrame produces zero GC allocations
   const tmp = useMemo(
     () => ({
       zenith: new THREE.Color(),
@@ -148,6 +151,13 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
       sunLightCol: new THREE.Color(),
       hemiSky: new THREE.Color(),
       hemiGround: new THREE.Color(),
+      lightFwd: new THREE.Vector3(),
+      lightRight: new THREE.Vector3(),
+      lightUp: new THREE.Vector3(),
+      worldUp: new THREE.Vector3(0, 1, 0),
+      altUp: new THREE.Vector3(0, 0, 1),
+      playerPos: new THREE.Vector3(),
+      snappedTarget: new THREE.Vector3(),
       dayZenith: new THREE.Color('#3b93e0'),
       goldZenith: new THREE.Color('#2f3d73'),
       nightZenith: new THREE.Color('#071022'),
@@ -164,6 +174,27 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
     }),
     []
   );
+
+  const shadowMapRes = quality === 'high' ? 2048 : 1024;
+
+  // Rebuild directional shadow render target cleanly when graphics quality changes
+  useEffect(() => {
+    const light = sunLightRef.current;
+    if (!light) return;
+    light.shadow.mapSize.set(shadowMapRes, shadowMapRes);
+    light.shadow.camera.left = -SHADOW_HALF;
+    light.shadow.camera.right = SHADOW_HALF;
+    light.shadow.camera.top = SHADOW_HALF;
+    light.shadow.camera.bottom = -SHADOW_HALF;
+    light.shadow.camera.near = 10;
+    light.shadow.camera.far = SHADOW_DIST * 2;
+    light.shadow.camera.updateProjectionMatrix();
+    if (light.shadow.map) {
+      light.shadow.map.dispose();
+      light.shadow.map = null;
+    }
+    light.shadow.needsUpdate = true;
+  }, [shadowMapRes]);
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -241,18 +272,36 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
       u.uTime.value += dt;
     }
 
-    // Update directional sun/moon light snapping around car so shadows stay razor sharp without crawling!
+    // Update directional sun/moon light fitted tightly around the player & snapped in light space
+    // to exact integer texel multiples so shadows stay crisp with zero shimmer while driving!
     if (sunLightRef.current) {
       const isNight = nightFactor > 0.62;
       const lx = isNight ? -sdx : sdx;
       const ly = isNight ? Math.max(0.45, Math.abs(sdy)) : Math.max(0.18, sdy);
       const lz = isNight ? -sdz : sdz;
 
-      // Snap shadow camera center to 4-unit grid near player
-      const cx = Math.round(vehicleState.x / 4) * 4;
-      const cz = Math.round(vehicleState.z / 4) * 4;
-      sunLightRef.current.position.set(cx + lx * 160, vehicleState.y + ly * 160, cz + lz * 160);
-      sunLightRef.current.target.position.set(cx, vehicleState.y, cz);
+      // Match Three.js Object3D.lookAt basis: +Z = lightFwd (target -> light), +X = worldUp x +Z, +Y = +Z x +X
+      tmp.lightFwd.set(lx, ly, lz).normalize();
+      const upRef = Math.abs(tmp.lightFwd.y) > 0.99 ? tmp.altUp : tmp.worldUp;
+      tmp.lightRight.crossVectors(upRef, tmp.lightFwd).normalize();
+      tmp.lightUp.crossVectors(tmp.lightFwd, tmp.lightRight).normalize();
+
+      const texelSize = (SHADOW_HALF * 2) / shadowMapRes;
+      tmp.playerPos.set(vehicleState.x, vehicleState.y, vehicleState.z);
+      const u = Math.round(tmp.playerPos.dot(tmp.lightRight) / texelSize) * texelSize;
+      const v = Math.round(tmp.playerPos.dot(tmp.lightUp) / texelSize) * texelSize;
+      const w = Math.round(tmp.playerPos.dot(tmp.lightFwd) / texelSize) * texelSize;
+
+      tmp.snappedTarget
+        .set(0, 0, 0)
+        .addScaledVector(tmp.lightRight, u)
+        .addScaledVector(tmp.lightUp, v)
+        .addScaledVector(tmp.lightFwd, w);
+
+      sunLightRef.current.target.position.copy(tmp.snappedTarget);
+      sunLightRef.current.position
+        .copy(tmp.snappedTarget)
+        .addScaledVector(tmp.lightFwd, SHADOW_DIST);
       sunLightRef.current.target.updateMatrixWorld();
 
       tmp.sunLightCol
@@ -304,20 +353,21 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
         />
       </mesh>
 
-      {/* Sun / Moon directional key light with quality-scaled crisp soft PCF shadows */}
+      {/* Sun / Moon directional key light with tight light-space-snapped soft PCF shadows */}
       <directionalLight
         ref={sunLightRef}
         castShadow={quality !== 'low'}
         intensity={2.35}
-        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
-        shadow-camera-left={-110}
-        shadow-camera-right={110}
-        shadow-camera-top={110}
-        shadow-camera-bottom={-110}
+        shadow-mapSize={[shadowMapRes, shadowMapRes]}
+        shadow-camera-left={-SHADOW_HALF}
+        shadow-camera-right={SHADOW_HALF}
+        shadow-camera-top={SHADOW_HALF}
+        shadow-camera-bottom={-SHADOW_HALF}
         shadow-camera-near={10}
-        shadow-camera-far={440}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.08}
+        shadow-camera-far={SHADOW_DIST * 2}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.035}
+        shadow-radius={2}
       />
 
       {/* Ambient hemisphere bounce light */}
