@@ -1,3 +1,4 @@
+import { REAL_VEHICLE_SPECS, characterRuntime } from '../characters/CharacterSystem';
 import { getActiveCity } from '../world/ActiveCity';
 import { clamp, lerp } from '../world/Biomes';
 import { getDrivableHeight } from '../world/RoadNetwork';
@@ -59,8 +60,10 @@ export interface PhysicsStepResult {
   impactIntensity: number; // 0 if no collision, 0..1 on collision
 }
 
-// 5-speed automatic ratios (m/s speed thresholds for snappy GTA sports-coupe gear cadence)
-const GEAR_MAX_SPEEDS = [14, 24, 34, 44, 68];
+// 5-speed automatic ratios tuned for realistic 140 km/h normal / 190 km/h boost arcade SUV speeds
+const GEAR_MAX_SPEEDS = [10, 17, 25, 33, 53];
+const NORMAL_MAX_SPEED = 39.0; // ~140.4 km/h
+const BOOST_HARD_CAP = 52.8;   // ~190.1 km/h absolute hard cap
 
 export function createInitialPhysicsState(): VehiclePhysicsState {
   const sp = getActiveCity().spawn;
@@ -143,18 +146,21 @@ export function stepVehiclePhysics(
 
   const prevVFwd = s.vx * fwdX + s.vz * fwdZ;
 
-  // Query surface under the car
-  const groundNow = getDrivableHeight(s.x, s.z);
+  // Query surface under the car (pass current Y so elevated flyovers & bridges support driving both OVER & UNDER!)
+  const groundNow = getDrivableHeight(s.x, s.z, s.y);
   s.onRoad = groundNow.onRoad;
   s.isBridge = groundNow.isBridge;
   s.surface = classifySurface(s.x, s.y, s.z, groundNow.onRoad);
 
+  // Pull active vehicle class handling profile (SUV / Sedan / Hatchback / Sportbike / Auto / Truck)
+  const spec = REAL_VEHICLE_SPECS[characterRuntime.activeVehicleKind];
+
   // Surface traction tuning (crisp asphalt vs playful loose dirt/sand/snow)
   const lateralGripBase =
-    s.surface === 'asphalt' ? 9.2 : s.surface === 'grass' ? 5.6 : s.surface === 'sand' ? 4.3 : 3.5;
+    s.surface === 'asphalt' ? spec.lateralGrip : s.surface === 'grass' ? spec.lateralGrip * 0.62 : 4.3;
   const accelSurfaceScale =
-    s.surface === 'asphalt' ? 1.0 : s.surface === 'grass' ? 0.88 : s.surface === 'sand' ? 0.8 : 0.78;
-  const rollingDrag = s.surface === 'asphalt' ? 0.78 : s.surface === 'grass' ? 1.25 : 1.55;
+    s.surface === 'asphalt' ? 1.0 : s.surface === 'grass' ? 0.88 : 0.8;
+  const rollingDrag = s.surface === 'asphalt' ? 0.78 : 1.25;
 
   const throttleInput = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
   const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
@@ -195,7 +201,7 @@ export function stepVehiclePhysics(
 
   // Handbrake kicks the tail out smoothly around corners!
   const driftingNow = input.handbrake && Math.abs(prevVFwd) > 7;
-  const yawAuthority = driftingNow ? 1.56 : 1.0;
+  const yawAuthority = (driftingNow ? 1.56 : 1.0) * spec.turnAuthority;
 
   const prevVLat = s.vx * rightX + s.vz * rightZ;
   const slipRatio = clamp(prevVLat / 14, -1, 1);
@@ -218,14 +224,14 @@ export function stepVehiclePhysics(
   let vFwd = s.vx * newFwdX + s.vz * newFwdZ;
   let vLat = s.vx * newRightX + s.vz * newRightZ;
 
-  // Acceleration curve: punchy low-end torque tapering gently toward max speed
+  // Acceleration curve tuned dynamically to active vehicle class (SUV / Sedan / Hatchback / Bike / Auto / Truck)
   const maxFwdSpeed =
-    (isBoosting ? 67 + upgradeState.boostTopSpeedBonus : 50) *
+    (isBoosting ? Math.min(spec.boostMaxSpeed, spec.boostMaxSpeed + upgradeState.boostTopSpeedBonus * 0.25) : spec.maxFwdSpeed) *
     (s.surface === 'asphalt' ? 1 : 0.86);
   const speedRatio = clamp(Math.max(0, vFwd) / maxFwdSpeed, 0, 1);
-  const torqueCurve = lerp(1.18, 0.42, speedRatio * speedRatio);
-  const baseAccel = (isBoosting ? 46 : 31) * accelSurfaceScale * torqueCurve;
-  const brakeForce = 48;
+  const torqueCurve = lerp(1.18, 0.38, speedRatio * speedRatio);
+  const baseAccel = (isBoosting ? spec.accel * 1.48 : spec.accel) * accelSurfaceScale * torqueCurve;
+  const brakeForce = spec.brakeForce;
 
   let isBraking = false;
   let isHardBraking = false;
@@ -279,15 +285,15 @@ export function stepVehiclePhysics(
   s.z = clamp(nextZ, -bound, bound);
 
   // Resolve bounding-circle collisions against AI traffic & static props
-  const hit = resolvePlayerCollisions(s.x, s.z, s.vx, s.vz, 1.65);
+  const hit = resolvePlayerCollisions(s.x, s.z, s.vx, s.vz, spec.collisionRadius);
   let impactIntensity = 0;
   if (hit.collided) {
     s.x = clamp(s.x + hit.pushX, -bound, bound);
     s.z = clamp(s.z + hit.pushZ, -bound, bound);
-    // Bounce/deflect impulse along collision normal + speed drop
-    const vn = s.vx * hit.nx + s.vz * hit.nz;
+    // Bounce/deflect impulse along collision normal + speed drop (bounded to prevent spikes!)
+    const vn = Math.max(s.vx * hit.nx + s.vz * hit.nz, -32);
     if (vn < 0) {
-      const restitution = 0.42;
+      const restitution = 0.38;
       s.vx -= (1 + restitution) * vn * hit.nx;
       s.vz -= (1 + restitution) * vn * hit.nz;
     }
@@ -298,20 +304,31 @@ export function stepVehiclePhysics(
     impactIntensity = hit.impactIntensity;
   }
 
-  // Suspension height follow
-  const currGround = getDrivableHeight(s.x, s.z);
+  // Absolute final velocity magnitude clamp tuned to active vehicle class
+  const hardCap = isBoosting ? Math.max(BOOST_HARD_CAP, spec.boostMaxSpeed) : Math.max(NORMAL_MAX_SPEED + 1.5, spec.maxFwdSpeed + 1.5);
+  const rawMag = Math.hypot(s.vx, s.vz);
+  if (rawMag > hardCap) {
+    const scale = hardCap / rawMag;
+    s.vx *= scale;
+    s.vz *= scale;
+    vFwd = s.vx * newFwdX + s.vz * newFwdZ;
+    vLat = s.vx * newRightX + s.vz * newRightZ;
+  }
+
+  // Suspension height follow (passes s.y so player stays smoothly on flyover deck!)
+  const currGround = getDrivableHeight(s.x, s.z, s.y);
   s.y = lerp(s.y, currGround.height, clamp(dt * 15, 0, 1));
 
-  // 4-wheel slope alignment across Himalayan passes, ramps & coastal cliffs
-  const hF = getDrivableHeight(s.x + newFwdX * 2.05, s.z + newFwdZ * 2.05).height;
-  const hB = getDrivableHeight(s.x - newFwdX * 2.05, s.z - newFwdZ * 2.05).height;
-  const hR = getDrivableHeight(s.x + newRightX * 1.15, s.z + newRightZ * 1.15).height;
-  const hL = getDrivableHeight(s.x - newRightX * 1.15, s.z - newRightZ * 1.15).height;
+  // 4-wheel slope alignment across ramps, passes & river bridges
+  const hF = getDrivableHeight(s.x + newFwdX * 2.05, s.z + newFwdZ * 2.05, s.y).height;
+  const hB = getDrivableHeight(s.x - newFwdX * 2.05, s.z - newFwdZ * 2.05, s.y).height;
+  const hR = getDrivableHeight(s.x + newRightX * 1.15, s.z + newRightZ * 1.15, s.y).height;
+  const hL = getDrivableHeight(s.x - newRightX * 1.15, s.z - newRightZ * 1.15, s.y).height;
 
   s.slopePitch = clamp(Math.atan2(hF - hB, 4.1), -0.45, 0.45);
   s.slopeRoll = clamp(Math.atan2(hL - hR, 2.3), -0.38, 0.38);
 
-  // Expressive body dynamics: squat back on accel/boost, dive forward on brake, lean in corners!
+  // Expressive body dynamics scaled per vehicle class (sportbikes bank dramatically into corners!)
   const targetPitch =
     isBraking && vFwd > 2
       ? -0.055
@@ -322,7 +339,8 @@ export function stepVehiclePhysics(
           : throttleInput < 0
             ? -0.022
             : 0;
-  const targetRoll = clamp(s.yawRate * vFwd * 0.0026 + vLat * 0.004, -0.098, 0.098);
+  const maxLean = Math.max(0.11, 0.1 * spec.leanScale);
+  const targetRoll = clamp((s.yawRate * vFwd * 0.0026 + vLat * 0.004) * spec.leanScale, -maxLean, maxLean);
 
   s.pitch = lerp(s.pitch, targetPitch, clamp(dt * 9.0, 0, 1));
   s.roll = lerp(s.roll, targetRoll, clamp(dt * 8.5, 0, 1));

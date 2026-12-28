@@ -14,6 +14,8 @@ import {
   createAwningStripeTexture,
   createBusStopBoardTexture,
   createChaiSignTexture,
+  createDistantFacadeTexture,
+  createLeafClusterTexture,
   createShopSignTexture,
   createShutterTexture,
   createSocietyPlateTexture,
@@ -22,8 +24,10 @@ import {
   createStreetNameSignTexture,
   createWeatheredPlasterTexture,
 } from './PuneSignTextures';
+import { createStuccoPbrMaps } from './PbrTextures';
 import { SPEED_BREAKERS, getTerrainHeight } from './RoadGraph';
 import { perfState, skyState, vehicleState } from '../state/worldState';
+import type { GraphicsQuality } from '../state/worldState';
 
 function usePopulateInstanced(
   ref: React.RefObject<THREE.InstancedMesh | null>,
@@ -83,45 +87,412 @@ function SpeedBreakers({ stripeTex }: { stripeTex: THREE.CanvasTexture }) {
   );
 }
 
-// Chunk-loaded coarse context silhouettes across the rest of the 1 km² district (until full buildout)
-function DistantContextChunk({ chunk, lod }: { chunk: DistrictChunk; lod: LodLevel }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const items = useMemo<InstancedBox[]>(
+// Organic multi-layered leaf-card cluster geometry replacing flat-shaded dodecahedrons
+// Uses 5 intersecting curved foliage cards with upward-biased normals for soft volumetric sunlight shading
+function createCanopyClusterGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const norm: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+
+  const cards = [
+    { rx: 0.25, ry: 0.0, rz: 0.12, sy: 0.0, s: 1.95 },
+    { rx: 0.28, ry: Math.PI * 0.36, rz: -0.14, sy: 0.18, s: 1.85 },
+    { rx: -0.26, ry: Math.PI * 0.72, rz: 0.1, sy: -0.12, s: 1.9 },
+    { rx: 1.18, ry: 0.4, rz: 0.15, sy: 0.24, s: 1.85 }, // dome crown horizontal cap
+    { rx: -1.12, ry: 2.1, rz: -0.12, sy: -0.22, s: 1.72 }, // soft lower volume fill
+  ];
+
+  const m = new THREE.Matrix4();
+  const e = new THREE.Euler();
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const t = new THREE.Vector3();
+  const sc = new THREE.Vector3();
+
+  for (let c = 0; c < cards.length; c++) {
+    const cd = cards[c];
+    e.set(cd.rx, cd.ry, cd.rz);
+    q.setFromEuler(e);
+    t.set(0, cd.sy, 0);
+    sc.set(cd.s, cd.s, cd.s);
+    m.compose(t, q, sc);
+
+    // Subtle 2x2 curved quad grid so silhouettes soften gracefully from every viewing angle
+    const base = pos.length / 3;
+    for (let iy = 0; iy <= 2; iy++) {
+      const fy = iy / 2;
+      const py = fy - 0.5;
+      for (let ix = 0; ix <= 2; ix++) {
+        const fx = ix / 2;
+        const px = fx - 0.5;
+        const archZ = -0.16 * (px * px + py * py) * 4;
+        v.set(px, py, archZ).applyMatrix4(m);
+        pos.push(v.x, v.y, v.z);
+        // Upward-biased hemisphere normal creates lush plush neem/mango canopy shading
+        n.set(v.x * 0.6, Math.max(0.25, v.y + 0.85), v.z * 0.6).normalize();
+        norm.push(n.x, n.y, n.z);
+        uv.push(fx, fy);
+      }
+    }
+    for (let iy = 0; iy < 2; iy++) {
+      for (let ix = 0; ix < 2; ix++) {
+        const a = base + iy * 3 + ix;
+        const b = a + 1;
+        const d = a + 3;
+        const cc = d + 1;
+        idx.push(a, b, cc, a, cc, d);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  return geo;
+}
+
+// Shared helper injecting lightweight GPU wind sway + backlit Subsurface Scattering (SSS)
+// Uses safe world-position transform compatible with both Mesh and InstancedMesh on WebGL2!
+function attachFoliageWindAndSss(
+  mat: THREE.MeshStandardMaterial,
+  uniforms: {
+    uTime: { value: number };
+    uWindAmp: { value: number };
+    uSunDir: { value: THREE.Vector3 };
+    uSunColor: { value: THREE.Color };
+    uSssStrength: { value: number };
+  },
+  cacheKey: string
+) {
+  mat.customProgramCacheKey = () => cacheKey;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uniforms.uTime;
+    shader.uniforms.uWindAmp = uniforms.uWindAmp;
+    shader.uniforms.uSunDir = uniforms.uSunDir;
+    shader.uniforms.uSunColor = uniforms.uSunColor;
+    shader.uniforms.uSssStrength = uniforms.uSssStrength;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uTime;
+        uniform float uWindAmp;
+        varying vec3 vSssWorldPos;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          float _wPhase = instanceMatrix[3].x * 0.17 + instanceMatrix[3].z * 0.19;
+        #else
+          float _wPhase = 0.0;
+        #endif
+        float _wFlex = max(0.0, position.y + 0.65);
+        transformed.x += sin(uTime * 1.45 + _wPhase + position.z * 0.75) * uWindAmp * _wFlex;
+        transformed.z += cos(uTime * 1.18 + _wPhase * 1.25 + position.x * 0.68) * uWindAmp * 0.72 * _wFlex;`
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 _sssWp = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          _sssWp = instanceMatrix * _sssWp;
+        #endif
+        vSssWorldPos = (modelMatrix * _sssWp).xyz;`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform float uSssStrength;
+        varying vec3 vSssWorldPos;`
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `vec3 _sssView = normalize(cameraPosition - vSssWorldPos);
+        float _sssBack = pow(clamp(dot(-_sssView, normalize(uSunDir)), 0.0, 1.0), 2.6);
+        outgoingLight += diffuseColor.rgb * uSunColor * _sssBack * uSssStrength;
+        #include <opaque_fragment>`
+      );
+  };
+}
+
+// Chunk-loaded outer district buildings (textured facades + parapet caps) + sidewalks, walls, lamps, parked cars, palms, grass & guardrails
+function DistantContextChunk({
+  chunk,
+  lod,
+  facadeTex,
+  leafGeo,
+  leafMat,
+  grassGeo,
+  grassMat,
+  leafDepthMat,
+  lampGlowMat,
+  stuccoRough,
+  stuccoBump,
+}: {
+  chunk: DistrictChunk;
+  lod: LodLevel;
+  facadeTex: THREE.CanvasTexture;
+  leafGeo: THREE.BufferGeometry;
+  leafMat: THREE.MeshStandardMaterial;
+  grassGeo: THREE.BufferGeometry;
+  grassMat: THREE.MeshStandardMaterial;
+  leafDepthMat: THREE.MeshDepthMaterial;
+  lampGlowMat: THREE.MeshBasicMaterial;
+  stuccoRough?: THREE.CanvasTexture;
+  stuccoBump?: THREE.CanvasTexture;
+}) {
+  const bldgRef = useRef<THREE.InstancedMesh>(null);
+  const parapetRef = useRef<THREE.InstancedMesh>(null);
+  const wallRef = useRef<THREE.InstancedMesh>(null);
+  const walkRef = useRef<THREE.InstancedMesh>(null);
+  const railRef = useRef<THREE.InstancedMesh>(null);
+  const lampPoleRef = useRef<THREE.InstancedMesh>(null);
+  const lampBulbRef = useRef<THREE.InstancedMesh>(null);
+  const carBodyRef = useRef<THREE.InstancedMesh>(null);
+  const carGlassRef = useRef<THREE.InstancedMesh>(null);
+  const trunkRef = useRef<THREE.InstancedMesh>(null);
+  const canopyRef = useRef<THREE.InstancedMesh>(null);
+  const bushRef = useRef<THREE.InstancedMesh>(null);
+  const palmTrunkRef = useRef<THREE.InstancedMesh>(null);
+  const palmCrownRef = useRef<THREE.InstancedMesh>(null);
+  const grassRef = useRef<THREE.InstancedMesh>(null);
+
+  const bldgItems = useMemo<InstancedBox[]>(
+    () =>
+      chunk.placeholderBlocks.map((b) => {
+        const y = getTerrainHeight(b.x, b.z);
+        return { x: b.x, y: y + b.sy * 0.5 - 0.3, z: b.z, sx: b.sx, sy: b.sy, sz: b.sz, rotY: b.rotY, color: b.color };
+      }),
+    [chunk.placeholderBlocks]
+  );
+
+  const parapetItems = useMemo<InstancedBox[]>(
     () =>
       chunk.placeholderBlocks.map((b) => {
         const y = getTerrainHeight(b.x, b.z);
         return {
           x: b.x,
-          y: y + b.sy * 0.5 - 0.3,
+          y: y + b.sy - 0.05,
           z: b.z,
-          sx: b.sx,
-          sy: b.sy,
-          sz: b.sz,
+          sx: b.sx + 0.38,
+          sy: 0.65,
+          sz: b.sz + 0.38,
           rotY: b.rotY,
-          color: b.color,
+          color: b.trimColor,
         };
       }),
     [chunk.placeholderBlocks]
   );
 
-  usePopulateInstanced(ref, items);
+  const wallItems = useMemo<InstancedBox[]>(
+    () => chunk.compoundWalls.map((w) => ({ ...w, y: getTerrainHeight(w.x, w.z) + w.sy * 0.5 - 0.1 })),
+    [chunk.compoundWalls]
+  );
+  const walkItems = useMemo<InstancedBox[]>(
+    () => chunk.outerSidewalks.map((w) => ({ ...w, y: getTerrainHeight(w.x, w.z) + 0.08 })),
+    [chunk.outerSidewalks]
+  );
+  const lampPoles = useMemo<InstancedBox[]>(
+    () => chunk.streetLights.map((l) => ({ x: l.x, y: getTerrainHeight(l.x, l.z) + 3.1, z: l.z, sx: 0.16, sy: 6.2, sz: 0.16, rotY: l.rotY, color: l.color })),
+    [chunk.streetLights]
+  );
+  const lampBulbs = useMemo<InstancedBox[]>(
+    () =>
+      chunk.streetLights.map((l) => ({
+        x: l.x + Math.sin(l.rotY) * 0.36,
+        y: getTerrainHeight(l.x, l.z) + 6.1,
+        z: l.z + Math.cos(l.rotY) * 0.36,
+        sx: 0.34,
+        sy: 0.16,
+        sz: 0.92,
+        rotY: l.rotY,
+        color: '#fef08a',
+      })),
+    [chunk.streetLights]
+  );
+  const carBodies = useMemo<InstancedBox[]>(
+    () => chunk.parkedCars.map((c) => ({ x: c.x, y: getTerrainHeight(c.x, c.z) + 0.58, z: c.z, sx: c.sx, sy: 0.68, sz: c.sz, rotY: c.rotY, color: c.color })),
+    [chunk.parkedCars]
+  );
+  const carGlass = useMemo<InstancedBox[]>(
+    () => chunk.parkedCars.map((c) => ({ x: c.x, y: getTerrainHeight(c.x, c.z) + 1.12, z: c.z, sx: c.sx * 0.86, sy: 0.48, sz: c.sz * 0.52, rotY: c.rotY, color: '#1e293b' })),
+    [chunk.parkedCars]
+  );
+  const trunkItems = useMemo<InstancedBox[]>(
+    () => chunk.outerTrunks.map((t) => ({ ...t, y: getTerrainHeight(t.x, t.z) + t.sy * 0.48 - 0.1 })),
+    [chunk.outerTrunks]
+  );
+  const canopyItems = useMemo<InstancedBox[]>(
+    () => chunk.outerCanopies.map((c) => ({ ...c, y: getTerrainHeight(c.x, c.z) + c.sy * 0.72 + 3.4 })),
+    [chunk.outerCanopies]
+  );
+  const bushItems = useMemo<InstancedBox[]>(
+    () => chunk.outerBushes.map((b) => ({ ...b, y: getTerrainHeight(b.x, b.z) + b.sy * 0.52 })),
+    [chunk.outerBushes]
+  );
+  const railItems = useMemo<InstancedBox[]>(
+    () => chunk.guardrails.map((r) => ({ ...r, y: getTerrainHeight(r.x, r.z) + r.sy * 0.5 })),
+    [chunk.guardrails]
+  );
+  const palmTrunkItems = useMemo<InstancedBox[]>(
+    () => chunk.palmTrunks.map((t) => ({ ...t, y: getTerrainHeight(t.x, t.z) + t.sy * 0.48 - 0.15 })),
+    [chunk.palmTrunks]
+  );
+  const palmCrownItems = useMemo<InstancedBox[]>(
+    () =>
+      chunk.palmCrowns.map((c, idx) => {
+        const pt = chunk.palmTrunks[idx];
+        const baseY = getTerrainHeight(c.x, c.z);
+        return { ...c, y: baseY + (pt ? pt.sy * 0.94 : 7.8) };
+      }),
+    [chunk.palmCrowns, chunk.palmTrunks]
+  );
+  const grassItems = useMemo<InstancedBox[]>(
+    () => chunk.grassTufts.map((g) => ({ ...g, y: getTerrainHeight(g.x, g.z) + g.sy * 0.45 })),
+    [chunk.grassTufts]
+  );
 
-  if (items.length === 0) return null;
+  usePopulateInstanced(bldgRef, bldgItems);
+  usePopulateInstanced(parapetRef, parapetItems);
+  usePopulateInstanced(wallRef, wallItems);
+  usePopulateInstanced(walkRef, walkItems, false);
+  usePopulateInstanced(railRef, railItems, false);
+  usePopulateInstanced(lampPoleRef, lampPoles, false);
+  usePopulateInstanced(lampBulbRef, lampBulbs, false);
+  usePopulateInstanced(carBodyRef, carBodies);
+  usePopulateInstanced(carGlassRef, carGlass, false);
+  usePopulateInstanced(trunkRef, trunkItems, false);
+  usePopulateInstanced(canopyRef, canopyItems);
+  usePopulateInstanced(bushRef, bushItems);
+  usePopulateInstanced(palmTrunkRef, palmTrunkItems, false);
+  usePopulateInstanced(palmCrownRef, palmCrownItems);
+  usePopulateInstanced(grassRef, grassItems);
 
   return (
-    <instancedMesh
-      ref={ref}
-      args={[undefined, undefined, items.length]}
-      castShadow={lod < 2}
-      receiveShadow={lod < 2}
-    >
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial roughness={0.9} metalness={0.02} />
-    </instancedMesh>
+    <group>
+      {bldgItems.length > 0 && (
+        <>
+          <instancedMesh ref={bldgRef} args={[undefined, undefined, bldgItems.length]} castShadow={lod < 2} receiveShadow={lod < 2}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial
+              map={facadeTex}
+              roughnessMap={stuccoRough}
+              bumpMap={stuccoBump}
+              bumpScale={0.04}
+              roughness={0.9}
+              metalness={0.04}
+            />
+          </instancedMesh>
+          <instancedMesh ref={parapetRef} args={[undefined, undefined, parapetItems.length]} receiveShadow={lod < 2}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial roughness={0.9} metalness={0.02} />
+          </instancedMesh>
+        </>
+      )}
+      {wallItems.length > 0 && (
+        <instancedMesh ref={wallRef} args={[undefined, undefined, wallItems.length]} receiveShadow={lod < 2}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial roughness={0.9} />
+        </instancedMesh>
+      )}
+      {walkItems.length > 0 && (
+        <instancedMesh ref={walkRef} args={[undefined, undefined, walkItems.length]} visible={lod < 2} receiveShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#a9a297" roughness={0.94} />
+        </instancedMesh>
+      )}
+      {railItems.length > 0 && (
+        <instancedMesh ref={railRef} args={[undefined, undefined, railItems.length]} visible={lod < 2} castShadow={lod === 0}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.62} roughness={0.38} />
+        </instancedMesh>
+      )}
+      {lampPoles.length > 0 && (
+        <group visible={lod < 2}>
+          <instancedMesh ref={lampPoleRef} args={[undefined, undefined, lampPoles.length]}>
+            <cylinderGeometry args={[0.35, 0.55, 1, 6]} />
+            <meshStandardMaterial color="#4b5563" metalness={0.55} roughness={0.45} />
+          </instancedMesh>
+          <instancedMesh ref={lampBulbRef} args={[undefined, undefined, lampBulbs.length]} material={lampGlowMat}>
+            <boxGeometry args={[1, 1, 1]} />
+          </instancedMesh>
+        </group>
+      )}
+      {carBodies.length > 0 && (
+        <group visible={lod < 2}>
+          <instancedMesh ref={carBodyRef} args={[undefined, undefined, carBodies.length]} castShadow={lod === 0} receiveShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial roughness={0.34} metalness={0.35} />
+          </instancedMesh>
+          <instancedMesh ref={carGlassRef} args={[undefined, undefined, carGlass.length]}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color="#1f3142" roughness={0.18} metalness={0.78} />
+          </instancedMesh>
+        </group>
+      )}
+      {trunkItems.length > 0 && (
+        <instancedMesh ref={trunkRef} args={[undefined, undefined, trunkItems.length]} castShadow={lod === 0}>
+          <cylinderGeometry args={[0.34, 0.56, 1, 6]} />
+          <meshStandardMaterial color="#5c4534" roughness={0.95} />
+        </instancedMesh>
+      )}
+      {canopyItems.length > 0 && (
+        <instancedMesh
+          ref={canopyRef}
+          args={[leafGeo, leafMat, canopyItems.length]}
+          customDepthMaterial={leafDepthMat}
+          castShadow={lod < 2}
+          receiveShadow
+        />
+      )}
+      {bushItems.length > 0 && (
+        <instancedMesh
+          ref={bushRef}
+          args={[leafGeo, leafMat, bushItems.length]}
+          visible={lod < 2}
+          receiveShadow
+        />
+      )}
+      {palmTrunkItems.length > 0 && (
+        <instancedMesh ref={palmTrunkRef} args={[undefined, undefined, palmTrunkItems.length]} castShadow={lod === 0}>
+          <cylinderGeometry args={[0.24, 0.42, 1, 6]} />
+          <meshStandardMaterial color="#6e5642" roughness={0.95} />
+        </instancedMesh>
+      )}
+      {palmCrownItems.length > 0 && (
+        <instancedMesh
+          ref={palmCrownRef}
+          args={[leafGeo, leafMat, palmCrownItems.length]}
+          customDepthMaterial={leafDepthMat}
+          castShadow={lod < 2}
+          receiveShadow
+        />
+      )}
+      {grassItems.length > 0 && (
+        <instancedMesh
+          ref={grassRef}
+          args={[grassGeo, grassMat, grassItems.length]}
+          visible={lod === 0}
+          receiveShadow
+        />
+      )}
+    </group>
   );
 }
 
-export function PuneDistrict() {
+interface PuneDistrictProps {
+  quality: GraphicsQuality;
+}
+
+export function PuneDistrict({ quality }: PuneDistrictProps) {
   const city = getActiveCity();
   const chunks = useMemo(() => buildDistrictChunks(), [city.id]);
   const layout = useMemo(() => getShowcaseStreetLayout(), [city.id]);
@@ -190,8 +561,80 @@ export function PuneDistrict() {
     const sbStripe = createSpeedBreakerStripeTexture();
     const shutter = createShutterTexture();
     const plaster = createWeatheredPlasterTexture();
-    return { shopSigns, awnings, societyPlates, chaiSigns, busBoards, streetSign, sbSign, sbStripe, shutter, plaster };
+    const distantFacade = createDistantFacadeTexture();
+    const leafCluster = createLeafClusterTexture();
+    const stuccoPbr = createStuccoPbrMaps();
+    return { shopSigns, awnings, societyPlates, chaiSigns, busBoards, streetSign, sbSign, sbStripe, shutter, plaster, distantFacade, leafCluster, stuccoPbr };
   }, [city.id, layout.chaiStalls, layout.busStops]);
+
+  const windUniforms = useRef({
+    uTime: { value: 0 },
+    uWindAmp: { value: 0.085 },
+    uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.35) },
+    uSunColor: { value: new THREE.Color('#ffe8b6') },
+    uSssStrength: { value: 0.56 },
+  });
+
+  const foliageAssets = useMemo(() => {
+    const canopyGeo = createCanopyClusterGeometry();
+    // Crossed blade tuft geometry for instanced roadside grass
+    const g1 = new THREE.PlaneGeometry(0.95, 1.0);
+    const grassPos: number[] = [];
+    const grassNorm: number[] = [];
+    const grassUv: number[] = [];
+    const grassIdx: number[] = [];
+    const q = new THREE.Quaternion();
+    const v = new THREE.Vector3();
+    for (let i = 0; i < 3; i++) {
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (i * Math.PI) / 3);
+      const base = grassPos.length / 3;
+      const pAttr = g1.attributes.position;
+      const uAttr = g1.attributes.uv;
+      for (let k = 0; k < pAttr.count; k++) {
+        v.fromBufferAttribute(pAttr, k).applyQuaternion(q);
+        grassPos.push(v.x, v.y, v.z);
+        grassNorm.push(0, 1, 0);
+        grassUv.push(uAttr.getX(k), uAttr.getY(k));
+      }
+      const idx = g1.index!;
+      for (let k = 0; k < idx.count; k++) grassIdx.push(base + idx.getX(k));
+    }
+    g1.dispose();
+    const grassGeo = new THREE.BufferGeometry();
+    grassGeo.setAttribute('position', new THREE.Float32BufferAttribute(grassPos, 3));
+    grassGeo.setAttribute('normal', new THREE.Float32BufferAttribute(grassNorm, 3));
+    grassGeo.setAttribute('uv', new THREE.Float32BufferAttribute(grassUv, 2));
+    grassGeo.setIndex(grassIdx);
+
+    const leafMat = new THREE.MeshStandardMaterial({
+      map: textures.leafCluster,
+      alphaTest: 0.44,
+      side: THREE.DoubleSide,
+      roughness: 0.85,
+      metalness: 0.0,
+    });
+    const grassMat = new THREE.MeshStandardMaterial({
+      map: textures.leafCluster,
+      alphaTest: 0.38,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      metalness: 0.0,
+    });
+    if (quality !== 'low') {
+      attachFoliageWindAndSss(leafMat, windUniforms.current, 'foliage-wind-sss-v1');
+      attachFoliageWindAndSss(grassMat, windUniforms.current, 'grass-wind-sss-v1');
+    }
+
+    const leafDepthMat = new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: textures.leafCluster,
+      alphaTest: 0.44,
+      side: THREE.DoubleSide,
+    });
+    // toneMapped: false lets UnrealBloomPass softly catch night streetlamp bulbs without washing daylight walls!
+    const lampGlowMat = new THREE.MeshBasicMaterial({ color: '#e5e7eb', toneMapped: false });
+    return { canopyGeo, grassGeo, leafMat, grassMat, leafDepthMat, lampGlowMat };
+  }, [textures.leafCluster, quality]);
 
   // Merged sagging catenary wire geometry (1 single draw call for all street overhead wires!)
   const wireGeo = useMemo(() => {
@@ -233,8 +676,9 @@ export function PuneDistrict() {
   usePopulateInstanced(bougRef, layout.bougainvillea);
   usePopulateInstanced(potRef, layout.flowerPots, false);
 
-  // Subtle dusk/night warm glow for chai stall string bulbs & open shop interiors
-  useFrame(() => {
+  // Subtle dusk/night warm glow for chai stall string bulbs & open shop interiors + GPU wind sway
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     const dusk = Math.max(0, Math.min(1, (0.24 - skyState.sunElevation) / 0.25 + skyState.nightFactor * 0.55));
     if (chaiBulbMatRef.current) {
       const b = 0.58 + dusk * 0.42;
@@ -244,11 +688,27 @@ export function PuneDistrict() {
       const g = 0.14 + dusk * 0.72;
       shopInteriorMatRef.current.color.setRGB(g * 1.0, g * 0.84, g * 0.55);
     }
+    const lb = 0.72 + dusk * 0.92;
+    foliageAssets.lampGlowMat.color.setRGB(1.0 * lb, 0.88 * lb, (0.58 + (1 - dusk) * 0.34) * lb);
+    // Live GPU wind sway + backlit SSS sunlight uniforms
+    const wu = windUniforms.current;
+    wu.uTime.value += dt;
+    wu.uWindAmp.value = quality === 'high' ? 0.095 : 0.065;
+    wu.uSunDir.value.set(skyState.sunDirX, Math.max(0.06, skyState.sunDirY), skyState.sunDirZ).normalize();
+    const gold = Math.max(0, 1 - Math.abs(skyState.sunElevation - 0.14) / 0.28) * (1 - skyState.nightFactor * 0.55);
+    wu.uSunColor.value.setRGB(1.0, 0.88 - gold * 0.22, 0.68 - gold * 0.34);
+    wu.uSssStrength.value = (0.42 + gold * 0.52) * (1 - skyState.nightFactor * 0.85);
   });
 
   useEffect(() => {
     return () => {
       wireGeo.dispose();
+      foliageAssets.canopyGeo.dispose();
+      foliageAssets.grassGeo.dispose();
+      foliageAssets.leafMat.dispose();
+      foliageAssets.grassMat.dispose();
+      foliageAssets.leafDepthMat.dispose();
+      foliageAssets.lampGlowMat.dispose();
       textures.shopSigns.forEach((t) => t.dispose());
       textures.awnings.forEach((t) => t.dispose());
       textures.societyPlates.forEach((t) => t.dispose());
@@ -259,16 +719,34 @@ export function PuneDistrict() {
       textures.sbStripe.dispose();
       textures.shutter.dispose();
       textures.plaster.dispose();
+      textures.distantFacade.dispose();
+      textures.leafCluster.dispose();
+      textures.stuccoPbr.dispose();
     };
-  }, [wireGeo, textures]);
+  }, [wireGeo, textures, foliageAssets]);
 
   return (
     <group name="pune-district">
-      {/* --- 1. CHUNK-LOADED DISTANT CONTEXT SILHOUETTES (rest of 1 km² district) --- */}
+      {/* --- 1. CHUNK-LOADED DISTANT CONTEXT BLOCKS, WALLS, LAMPS, PARKED CARS, PALMS, GRASS & GUARDRAILS --- */}
       {chunks.map((c) => {
         const lod = chunkLods[c.id];
         if (lod === undefined) return null;
-        return <DistantContextChunk key={c.id} chunk={c} lod={lod} />;
+        return (
+          <DistantContextChunk
+            key={c.id}
+            chunk={c}
+            lod={lod}
+            facadeTex={textures.distantFacade}
+            leafGeo={foliageAssets.canopyGeo}
+            leafMat={foliageAssets.leafMat}
+            grassGeo={foliageAssets.grassGeo}
+            grassMat={foliageAssets.grassMat}
+            leafDepthMat={foliageAssets.leafDepthMat}
+            lampGlowMat={foliageAssets.lampGlowMat}
+            stuccoRough={quality !== 'low' ? textures.stuccoPbr.roughnessMap : undefined}
+            stuccoBump={quality !== 'low' ? textures.stuccoPbr.bumpMap : undefined}
+          />
+        );
       })}
 
       {/* --- 2. DENSE 200 m SHOWCASE STREET (Gopal Krushna Gokhale Path · osm_143) --- */}
@@ -276,13 +754,16 @@ export function PuneDistrict() {
         {/* Apartments over Ground-Floor Shops (always render massing; drop fine kit at LOD1/2!) */}
         {layout.buildings.map((b) => (
           <group key={b.id} position={[b.x, b.y, b.z]} rotation={[0, b.rotY, 0]}>
-            {/* Main plastered apartment shell */}
+            {/* Main plastered apartment shell with calibrated stucco PBR bump & roughness */}
             <mesh position={[0, b.height * 0.5, 0]} castShadow={showcaseLod < 2} receiveShadow>
               <boxGeometry args={[b.width, b.height, b.depth]} />
               <meshStandardMaterial
                 color={b.wallColor}
                 map={showcaseLod === 0 ? textures.plaster : undefined}
-                roughness={0.88}
+                roughnessMap={quality !== 'low' && showcaseLod === 0 ? textures.stuccoPbr.roughnessMap : undefined}
+                bumpMap={quality !== 'low' && showcaseLod === 0 ? textures.stuccoPbr.bumpMap : undefined}
+                bumpScale={0.045}
+                roughness={0.92}
               />
             </mesh>
             {/* Rooftop parapet band */}
@@ -357,10 +838,10 @@ export function PuneDistrict() {
         {/* Residential Society Compound Walls, Gates, Nameplates & Recessed Towers */}
         {layout.compounds.map((cp) => (
           <group key={cp.id} position={[cp.x, cp.y, cp.z]} rotation={[0, cp.rotY, 0]}>
-            {/* Recessed 4-story society apartment building */}
+            {/* Recessed 4-story society apartment building with procedural facade texture */}
             <mesh position={[0, cp.towerHeight * 0.5, -cp.depth * 0.58]} castShadow={showcaseLod < 2} receiveShadow>
               <boxGeometry args={[cp.width - 2.4, cp.towerHeight, 10.5]} />
-              <meshStandardMaterial color={cp.towerColor} map={showcaseLod === 0 ? textures.plaster : undefined} roughness={0.86} />
+              <meshStandardMaterial color={cp.towerColor} map={textures.distantFacade} roughness={0.86} />
             </mesh>
             {/* Left & Right plastered compound wall segments flanking open entrance gate */}
             {[-1, 1].map((s) => (
@@ -556,17 +1037,23 @@ export function PuneDistrict() {
 
         {/* --- 3. INSTANCED REUSABLE STREET KIT SUB-ELEMENTS --- */}
         <instancedMesh ref={trunkRef} args={[undefined, undefined, layout.treeTrunks.length]} castShadow={showcaseLod < 2}>
-          <cylinderGeometry args={[0.38, 0.56, 1, 6]} />
+          <cylinderGeometry args={[0.34, 0.56, 1, 7]} />
           <meshStandardMaterial color="#5b4333" roughness={0.95} />
         </instancedMesh>
-        <instancedMesh ref={canopyRef} args={[undefined, undefined, layout.treeCanopies.length]} castShadow={showcaseLod < 2} receiveShadow>
-          <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial roughness={0.86} flatShading />
-        </instancedMesh>
-        <instancedMesh ref={bougRef} args={[undefined, undefined, layout.bougainvillea.length]} castShadow={showcaseLod === 0}>
-          <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial roughness={0.84} flatShading />
-        </instancedMesh>
+        <instancedMesh
+          ref={canopyRef}
+          args={[foliageAssets.canopyGeo, foliageAssets.leafMat, layout.treeCanopies.length]}
+          customDepthMaterial={foliageAssets.leafDepthMat}
+          castShadow={showcaseLod < 2}
+          receiveShadow
+        />
+        <instancedMesh
+          ref={bougRef}
+          args={[foliageAssets.canopyGeo, foliageAssets.leafMat, layout.bougainvillea.length]}
+          customDepthMaterial={foliageAssets.leafDepthMat}
+          castShadow={showcaseLod === 0}
+          receiveShadow
+        />
 
         {/* Fine architectural & street details visible at LOD0 */}
         <group visible={showcaseLod === 0}>

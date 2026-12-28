@@ -662,7 +662,14 @@ export function getTerrainHeight(x: number, z: number): number {
   return h;
 }
 
-export function getDrivableHeight(x: number, z: number): { height: number; onRoad: boolean; isBridge: boolean } {
+import { getFlyoverSurfaceAt } from './HighwayInfrastructure';
+
+export function getDrivableHeight(x: number, z: number, currentY?: number): { height: number; onRoad: boolean; isBridge: boolean } {
+  // Check elevated 6-lane flyover / cable-stayed river bridge deck first (lets player drive both OVER & UNDER!)
+  const fly = getFlyoverSurfaceAt(x, z, currentY);
+  if (fly) {
+    return fly;
+  }
   let h = getTerrainHeight(x, z);
   let onRoad = false;
   const nn = findNearestNode(x, z);

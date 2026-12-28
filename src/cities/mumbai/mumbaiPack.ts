@@ -157,10 +157,10 @@ export const MUMBAI_PACK: CityPack = {
     defaultTimeOfDay: 16.3, // Golden humid Arabian Sea afternoon!
     sunXScale: 1.0,
     sunZ: 0.45,
-    fogDensity: 0.00092,
+    fogDensity: 0.00205,
     dayZenith: '#2c82c9',
-    dayHorizon: '#cbe4f2',
-    dayGround: '#828e96',
+    dayHorizon: '#d0e6f0',
+    dayGround: '#8b959c',
     daySun: '#ffe9c4',
     introToast: 'Churchgate · Marine Drive Seafront',
   },

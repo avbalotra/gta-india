@@ -76,12 +76,12 @@ export function HUD({
         fuelPctRef.current.textContent = `${Math.round(vehicleState.fuelPct)}%`;
       }
       if (arcFillRef.current) {
-        const ratio = Math.min(1, kmh / 220);
+        const ratio = Math.min(1, kmh / 200);
         const offset = ARC_SWEEP * (1 - ratio);
         arcFillRef.current.style.strokeDashoffset = offset.toFixed(2);
         arcFillRef.current.style.stroke = vehicleState.isBoosting
           ? '#fde047'
-          : kmh > 170
+          : kmh > 155
             ? '#fb923c'
             : '#ffffff';
       }

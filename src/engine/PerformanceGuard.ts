@@ -9,8 +9,8 @@ interface PerformanceGuardProps {
   onAutoDowngrade?: (nextQuality: GraphicsQuality) => void;
 }
 
-// Monitors frame timing inside R3F and adaptively lowers DPR / shadows
-// if the device sustains below ~40 FPS so driving remains smooth.
+// Monitors rolling FPS inside R3F and adaptively steps down planar reflections,
+// motion-blur samples, bloom, shadow map size, DPR, and quality tier if sustained < 35 FPS.
 export function PerformanceGuard({
   quality,
   onFirstRender,
@@ -20,7 +20,7 @@ export function PerformanceGuard({
   const stats = useRef({
     frames: 0,
     elapsed: 0,
-    lowFpsStreak: 0,
+    lowFpsSec: 0,
     firedFirst: false,
     currentDpr: 1.5,
   });
@@ -29,7 +29,7 @@ export function PerformanceGuard({
   const onDowngradeRef = useRef(onAutoDowngrade);
   onDowngradeRef.current = onAutoDowngrade;
 
-  // Apply explicit graphics preset DPR cleanly
+  // Apply explicit graphics preset caps cleanly whenever user changes tier
   useEffect(() => {
     const deviceMax = Math.min(window.devicePixelRatio || 1, 2);
     const targetDpr =
@@ -39,8 +39,13 @@ export function PerformanceGuard({
           ? Math.min(deviceMax, 1.25)
           : Math.min(deviceMax, 1.5);
     stats.current.currentDpr = targetDpr;
+    stats.current.lowFpsSec = 0;
     perfState.dprCap = targetDpr;
     perfState.shadowsEnabled = quality !== 'low';
+    perfState.shadowMapRes = quality === 'high' ? 2048 : quality === 'medium' ? 1024 : 512;
+    perfState.planarReflectionActive = quality !== 'low';
+    perfState.motionBlurActive = quality !== 'low';
+    perfState.bloomActive = quality !== 'low';
     gl.setPixelRatio(targetDpr);
     gl.shadowMap.enabled = quality !== 'low';
   }, [gl, quality]);
@@ -62,21 +67,27 @@ export function PerformanceGuard({
     st.frames++;
     st.elapsed += delta;
 
-    // Sample FPS once every 1.2 seconds
-    if (st.elapsed >= 1.2) {
+    // Sample rolling FPS every 1.0 second
+    if (st.elapsed >= 1.0) {
       const fps = st.frames / st.elapsed;
       perfState.fps = Math.round(fps);
       perfState.drawCalls = gl.info.render.calls;
       perfState.triangles = gl.info.render.triangles;
-      st.frames = 0;
-      st.elapsed = 0;
 
-      if (fps < 38) {
-        st.lowFpsStreak++;
-        if (st.lowFpsStreak >= 2) {
-          st.lowFpsStreak = 0;
-          // Step DPR down safely first before changing shadow tier
-          if (st.currentDpr > 1.05) {
+      if (fps < 35) {
+        st.lowFpsSec += st.elapsed;
+        if (st.lowFpsSec >= 3.0) {
+          st.lowFpsSec = 0;
+          // Graceful step-down order: planar refl -> motion blur -> bloom -> shadow map -> DPR -> tier
+          if (perfState.planarReflectionActive) {
+            perfState.planarReflectionActive = false;
+          } else if (perfState.motionBlurActive) {
+            perfState.motionBlurActive = false;
+          } else if (perfState.bloomActive) {
+            perfState.bloomActive = false;
+          } else if (perfState.shadowMapRes > 512) {
+            perfState.shadowMapRes = perfState.shadowMapRes > 1024 ? 1024 : 512;
+          } else if (st.currentDpr > 1.05) {
             st.currentDpr = Math.max(1.0, st.currentDpr - 0.25);
             perfState.dprCap = st.currentDpr;
             gl.setPixelRatio(st.currentDpr);
@@ -87,8 +98,11 @@ export function PerformanceGuard({
           }
         }
       } else {
-        st.lowFpsStreak = Math.max(0, st.lowFpsStreak - 1);
+        st.lowFpsSec = Math.max(0, st.lowFpsSec - st.elapsed * 0.5);
       }
+
+      st.frames = 0;
+      st.elapsed = 0;
     }
   });
 

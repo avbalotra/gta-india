@@ -477,3 +477,12 @@ export function stepMissionSystem(
 
   if (shouldNotify) notify();
 }
+
+export function spendCash(amount: number): boolean {
+  if (amount <= 0) return true;
+  if (missionRuntime.save.cash < amount) return false;
+  missionRuntime.save.cash -= amount;
+  persistSave(missionRuntime.save);
+  notify();
+  return true;
+}

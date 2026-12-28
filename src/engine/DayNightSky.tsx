@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getActiveCity } from '../world/ActiveCity';
-import { skyState, vehicleState } from '../state/worldState';
+import { perfState, skyState, vehicleState } from '../state/worldState';
 import type { TimePreset } from '../state/worldState';
 
-const SHADOW_HALF = 56; // 112x112 world-unit shadow frustum fitted tightly around the player
-const SHADOW_DIST = 140;
+const SHADOW_HALF = 42; // 84x84 world-unit frustum (~0.041m/texel @ 2048px) for crisp contact grounding
+const SHADOW_DIST = 110;
 
 const SKY_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldDir;
@@ -177,11 +177,13 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
   );
 
   const shadowMapRes = quality === 'high' ? 2048 : 1024;
+  const activeShadowResRef = useRef(shadowMapRes);
 
   // Rebuild directional shadow render target cleanly when graphics quality changes
   useEffect(() => {
     const light = sunLightRef.current;
     if (!light) return;
+    activeShadowResRef.current = shadowMapRes;
     light.shadow.mapSize.set(shadowMapRes, shadowMapRes);
     light.shadow.camera.left = -SHADOW_HALF;
     light.shadow.camera.right = SHADOW_HALF;
@@ -288,6 +290,18 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
     // Update directional sun/moon light fitted tightly around the player & snapped in light space
     // to exact integer texel multiples so shadows stay crisp with zero shimmer while driving!
     if (sunLightRef.current) {
+      // Honor dynamic auto-downgrade shadow map resolution from PerformanceGuard
+      const desiredRes = Math.min(shadowMapRes, perfState.shadowMapRes || shadowMapRes);
+      if (desiredRes !== activeShadowResRef.current) {
+        activeShadowResRef.current = desiredRes;
+        sunLightRef.current.shadow.mapSize.set(desiredRes, desiredRes);
+        if (sunLightRef.current.shadow.map) {
+          sunLightRef.current.shadow.map.dispose();
+          sunLightRef.current.shadow.map = null;
+        }
+        sunLightRef.current.shadow.needsUpdate = true;
+      }
+
       const isNight = nightFactor > 0.62;
       const lx = isNight ? -sdx : sdx;
       const ly = isNight ? Math.max(0.45, Math.abs(sdy)) : Math.max(0.18, sdy);
@@ -299,7 +313,7 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
       tmp.lightRight.crossVectors(upRef, tmp.lightFwd).normalize();
       tmp.lightUp.crossVectors(tmp.lightFwd, tmp.lightRight).normalize();
 
-      const texelSize = (SHADOW_HALF * 2) / shadowMapRes;
+      const texelSize = (SHADOW_HALF * 2) / activeShadowResRef.current;
       tmp.playerPos.set(vehicleState.x, vehicleState.y, vehicleState.z);
       const u = Math.round(tmp.playerPos.dot(tmp.lightRight) / texelSize) * texelSize;
       const v = Math.round(tmp.playerPos.dot(tmp.lightUp) / texelSize) * texelSize;
@@ -323,19 +337,19 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
         .lerp(tmp.nightMoon, nightFactor);
       sunLightRef.current.color.copy(tmp.sunLightCol);
       sunLightRef.current.intensity = THREE.MathUtils.lerp(
-        2.95 - goldenFactor * 0.35,
+        2.7 - goldenFactor * 0.25,
         0.78,
         nightFactor
       );
     }
 
-    // Hemisphere sky/ground ambient bounce (airy sun-drenched pale-blue daylight sky fill!)
+    // Hemisphere sky/ground ambient bounce (warm-balanced fill so shaded facades never crush flat grey)
     if (hemiLightRef.current) {
       tmp.hemiSky.copy(tmp.dayHorizon).lerp(tmp.goldHorizon, goldenFactor * 0.6).lerp(tmp.nightHemiSky, nightFactor);
       tmp.hemiGround.copy(tmp.ground);
       hemiLightRef.current.color.copy(tmp.hemiSky);
       hemiLightRef.current.groundColor.copy(tmp.hemiGround);
-      hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.18, 0.44, nightFactor);
+      hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.42, 0.5, nightFactor);
     }
 
     // Matching exponential fog & background from active CityPack weather
@@ -350,8 +364,8 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
 
   return (
     <>
-      <color attach="background" args={['#d2ebfc']} />
-      <fogExp2 ref={fogRef} attach="fog" args={['#d2ebfc', 0.00058]} />
+      <color attach="background" args={['#dce8f0']} />
+      <fogExp2 ref={fogRef} attach="fog" args={['#dce8f0', 0.00185]} />
 
       {/* Dynamic atmospheric sky dome with sun, moon, drifting clouds & stars */}
       <mesh ref={skyMeshRef} frustumCulled={false}>
@@ -378,9 +392,9 @@ export function DayNightSky({ preset, quality }: DayNightSkyProps) {
         shadow-camera-bottom={-SHADOW_HALF}
         shadow-camera-near={10}
         shadow-camera-far={SHADOW_DIST * 2}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.035}
-        shadow-radius={2}
+        shadow-bias={-0.00025}
+        shadow-normalBias={0.03}
+        shadow-radius={2.5}
       />
 
       {/* Ambient hemisphere bounce light */}

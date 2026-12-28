@@ -31,6 +31,15 @@ export const PUNE_PACK: CityPack = {
     earthRgb: [0.56, 0.48, 0.36],
     grassRgb: [0.36, 0.48, 0.28],
     skirtColor: '#9c9485',
+    // Calm Deccan lake / riverfront stretch in Pune's open west basin (391m clear of OSM roads!)
+    sea: {
+      color: '#1f6c78',
+      x: -395,
+      z: -245,
+      width: 215,
+      length: 285,
+      rotationY: 0.14,
+    },
   },
 
   roads: {
@@ -58,6 +67,7 @@ export const PUNE_PACK: CityPack = {
 
   fastTravel: [
     { id: 'fc_road', label: 'Gokhale Path', subtitle: '200m Showcase', x: -23.5, z: -12, heading: 0.08 },
+    { id: 'gulmarg', label: 'Gulmarg Pass', subtitle: 'Kashmir Rally', x: -261.5, z: -26, heading: -0.14 },
     { id: 'apte', label: 'Apte Path', subtitle: 'Deccan East', x: 158.85, z: 305.07, heading: -0.38 },
     { id: 'ghole', label: 'Ghole Road', subtitle: 'Shivajinagar', x: 379.76, z: -340.06, heading: -1.32 },
     { id: 'jm_road', label: 'J.M. Path', subtitle: 'Main Arterial', x: 325.72, z: 308.23, heading: 2.48 },
@@ -169,11 +179,11 @@ export const PUNE_PACK: CityPack = {
     defaultTimeOfDay: 10.6,
     sunXScale: 1.15,
     sunZ: 0.28,
-    fogDensity: 0.00058,
-    dayZenith: '#3b93e0',
-    dayHorizon: '#d2ebfc',
-    dayGround: '#a49476',
-    daySun: '#fff5db',
+    fogDensity: 0.00185,
+    dayZenith: '#3f90d6',
+    dayHorizon: '#dce8f0',
+    dayGround: '#b0a28f',
+    daySun: '#fff3d6',
     introToast: 'Deccan Gymkhana · 200m Showcase Street',
   },
 

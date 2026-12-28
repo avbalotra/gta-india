@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { characterRuntime } from '../characters/CharacterSystem';
 import { getActiveCity } from '../world/ActiveCity';
 import { clamp, lerp } from '../world/Biomes';
 import { getTerrainHeight } from '../world/RoadNetwork';
@@ -12,9 +13,10 @@ interface CameraRigProps {
   started: boolean;
   photoMode: boolean;
   photoFov: number;
+  quality: 'low' | 'medium' | 'high';
 }
 
-export function CameraRig({ teleportRequest, started, photoMode, photoFov }: CameraRigProps) {
+export function CameraRig({ teleportRequest, started, photoMode, photoFov, quality }: CameraRigProps) {
   const { camera, gl, scene } = useThree();
 
   const orbit = useRef({
@@ -98,6 +100,12 @@ export function CameraRig({ teleportRequest, started, photoMode, photoFov }: Cam
       return;
     }
 
+    // Yield camera ownership during GTA character switch zoom, on-foot mode & enterable interiors
+    if (characterRuntime.switching || characterRuntime.activeInterior || !characterRuntime.inVehicle) {
+      o.initialized = false;
+      return;
+    }
+
     // Smoothly return orbit back behind the car after the player stops dragging (never in Photo Mode!)
     const sinceDrag = (performance.now() - o.lastOrbitTime) / 1000;
     if (!photoMode && !o.isDragging && sinceDrag > 1.35) {
@@ -107,8 +115,8 @@ export function CameraRig({ teleportRequest, started, photoMode, photoFov }: Cam
     }
 
     const yaw = vehicleState.heading + o.yawOffset;
-    const speedNorm = clamp(vehicleState.totalSpeed / 56, 0, 1);
-    const dist = o.distance + speedNorm * 1.85 + (vehicleState.isBoosting ? 0.55 : 0);
+    const speedNorm = clamp(vehicleState.totalSpeed / 52.8, 0, 1);
+    const dist = o.distance + speedNorm * 1.6 + (vehicleState.isBoosting ? 0.45 : 0);
     const height = Math.sin(o.pitchOffset) * dist + 1.55;
     const horiz = Math.cos(o.pitchOffset) * dist;
 
@@ -126,11 +134,11 @@ export function CameraRig({ teleportRequest, started, photoMode, photoFov }: Cam
     // Decay collision impact shake smoothly
     vehicleState.impactShake = Math.max(0, vehicleState.impactShake - dt * 3.8);
 
-    // Subtle high-speed, Nitro Boost & collision impact micro-shake
+    // Subtle high-speed, Nitro Boost & collision impact micro-shake tied to clamped speed curve
     const shakeStrength =
-      (Math.max(0, speedNorm - 0.62) * 0.08 + (vehicleState.isBoosting ? 0.085 : 0)) *
+      (Math.max(0, speedNorm - 0.65) * 0.042 + (vehicleState.isBoosting ? 0.038 : 0)) *
         (o.isDragging ? 0.35 : 1) +
-      vehicleState.impactShake * 0.55;
+      vehicleState.impactShake * 0.34;
     if (shakeStrength > 0.001) {
       const t = clock.elapsedTime;
       cx += Math.sin(t * 47.3) * shakeStrength;
@@ -175,13 +183,13 @@ export function CameraRig({ teleportRequest, started, photoMode, photoFov }: Cam
     if (camera instanceof THREE.PerspectiveCamera) {
       const targetFov = photoMode
         ? photoFov
-        : 52 + speedNorm * 12 + (vehicleState.isBoosting ? 7.5 : 0);
+        : 52 + speedNorm * 9.5 + (vehicleState.isBoosting ? 4.2 : 0);
       camera.fov = lerp(camera.fov, targetFov, clamp(dt * 6.0, 0, 1));
       camera.updateProjectionMatrix();
     }
 
-    // Crisp on-demand PNG capture for Photo Mode (avoids preserveDrawingBuffer overhead!)
-    if (perfState.captureRequested) {
+    // Crisp on-demand PNG capture fallback when PostProcessing is off (Low quality)
+    if (perfState.captureRequested && quality === 'low') {
       perfState.captureRequested = false;
       gl.render(scene, camera);
       try {

@@ -2,6 +2,7 @@ export type FastTravelId = string;
 export type TimePreset = 'dawn' | 'day' | 'golden' | 'night' | 'auto';
 export type HeadlightMode = 'auto' | 'on' | 'off';
 export type GraphicsQuality = 'low' | 'medium' | 'high';
+export type ColorGradePreset = 'default' | 'golden_rp' | 'himalayan_crisp' | 'kashmir_film';
 export type SurfaceType = 'asphalt' | 'sand' | 'grass' | 'snow';
 
 export interface WheelContact {
@@ -120,6 +121,14 @@ export const perfState = {
   lod2: 0,
   dprCap: 1.5,
   shadowsEnabled: true,
+  shadowMapRes: 2048,
+  planarReflectionActive: true,
+  bloomActive: true,
+  motionBlurEnabled: true,
+  motionBlurActive: true,
+  rallyHudVisible: false,
+  inGulmargZone: false,
+  colorGradePreset: 'default' as ColorGradePreset,
   pauseWorld: false,
   captureRequested: false,
 };

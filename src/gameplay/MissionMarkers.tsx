@@ -28,6 +28,7 @@ export function MissionMarkers() {
   const policeTailMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const storyBeaconRef = useRef<THREE.Group>(null);
   const storyBeaconRingRef = useRef<THREE.Mesh>(null);
+  const storyDiamondRef = useRef<THREE.Mesh>(null);
   const arrowRef = useRef<THREE.Group>(null);
   const arrowMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
@@ -51,20 +52,25 @@ export function MissionMarkers() {
   );
 
   const shared = useMemo(() => {
-    const pillarGeo = new THREE.CylinderGeometry(2.6, 2.6, 36, 16, 1, true);
-    const groundRingGeo = new THREE.TorusGeometry(4.8, 0.28, 8, 28);
+    // Low grounded ring skirts & floating chevron/diamond markers (replaces blinding 36m white light column!)
+    const lowSkirtGeo = new THREE.CylinderGeometry(4.6, 4.9, 1.85, 24, 1, true);
+    const cpSkirtGeo = new THREE.CylinderGeometry(6.6, 6.8, 5.2, 28, 1, true);
+    const groundRingGeo = new THREE.TorusGeometry(4.8, 0.24, 8, 28);
     groundRingGeo.rotateX(Math.PI / 2);
-    const cpRingGeo = new THREE.TorusGeometry(6.8, 0.45, 10, 32);
+    const cpRingGeo = new THREE.TorusGeometry(6.8, 0.4, 10, 32);
+    const diamondGeo = new THREE.OctahedronGeometry(0.75, 0);
     const pickupGeo = new THREE.TorusGeometry(1.15, 0.26, 8, 18);
     const pickupCoreGeo = new THREE.OctahedronGeometry(0.42, 0);
-    return { pillarGeo, groundRingGeo, cpRingGeo, pickupGeo, pickupCoreGeo };
+    return { lowSkirtGeo, cpSkirtGeo, groundRingGeo, cpRingGeo, diamondGeo, pickupGeo, pickupCoreGeo };
   }, []);
 
   useEffect(() => {
     return () => {
-      shared.pillarGeo.dispose();
+      shared.lowSkirtGeo.dispose();
+      shared.cpSkirtGeo.dispose();
       shared.groundRingGeo.dispose();
       shared.cpRingGeo.dispose();
+      shared.diamondGeo.dispose();
       shared.pickupGeo.dispose();
       shared.pickupCoreGeo.dispose();
     };
@@ -95,8 +101,12 @@ export function MissionMarkers() {
       storyBeaconRef.current.visible = showStory;
       if (showStory && storyBeaconRingRef.current) {
         storyBeaconRingRef.current.rotation.y = t * 1.4;
-        const sc = 1 + Math.sin(t * 3.8) * 0.1;
+        const sc = 1 + Math.sin(t * 3.8) * 0.08;
         storyBeaconRingRef.current.scale.set(sc, 1, sc);
+      }
+      if (showStory && storyDiamondRef.current) {
+        storyDiamondRef.current.rotation.y = t * 1.8;
+        storyDiamondRef.current.position.y = 2.85 + Math.sin(t * 3.2) * 0.35;
       }
     }
 
@@ -122,7 +132,7 @@ export function MissionMarkers() {
         }
         if (cpBeamMatRef.current) {
           cpBeamMatRef.current.color.set(beamColor);
-          cpBeamMatRef.current.opacity = 0.25 + Math.sin(t * 4.0) * 0.08;
+          cpBeamMatRef.current.opacity = 0.14 + Math.sin(t * 4.0) * 0.04;
         }
       } else {
         cpGrp.visible = false;
@@ -205,12 +215,11 @@ export function MissionMarkers() {
           }}
           position={[m.startX, m.y, m.startZ]}
         >
-          <mesh geometry={shared.pillarGeo} position={[0, 18, 0]}>
+          <mesh geometry={shared.lowSkirtGeo} position={[0, 0.95, 0]}>
             <meshBasicMaterial
               color={m.color}
               transparent
               opacity={0.14}
-              blending={THREE.AdditiveBlending}
               depthWrite={false}
               side={THREE.DoubleSide}
             />
@@ -220,31 +229,33 @@ export function MissionMarkers() {
               idleRingRefs.current[i] = el;
             }}
             geometry={shared.groundRingGeo}
-            position={[0, 0.45, 0]}
+            position={[0, 0.35, 0]}
           >
             <meshBasicMaterial color={m.color} transparent opacity={0.85} />
           </mesh>
         </group>
       ))}
 
-      {/* 1b. Main Story Mission Start Beacon (if active city provides one) */}
+      {/* 1b. Main Story Mission Start Beacon — grounded golden ring + floating diamond (no blinding white column!) */}
       {storyDef && (
       <group
         ref={storyBeaconRef}
         position={[storyDef.startBeacon.x, storyBeaconY, storyDef.startBeacon.z]}
       >
-        <mesh geometry={shared.pillarGeo} position={[0, 18, 0]}>
+        <mesh geometry={shared.lowSkirtGeo} position={[0, 0.95, 0]}>
           <meshBasicMaterial
             color="#f59e0b"
             transparent
-            opacity={0.22}
-            blending={THREE.AdditiveBlending}
+            opacity={0.16}
             depthWrite={false}
             side={THREE.DoubleSide}
           />
         </mesh>
-        <mesh ref={storyBeaconRingRef} geometry={shared.groundRingGeo} position={[0, 0.5, 0]}>
-          <meshBasicMaterial color="#fde047" />
+        <mesh ref={storyBeaconRingRef} geometry={shared.groundRingGeo} position={[0, 0.35, 0]}>
+          <meshBasicMaterial color="#f59e0b" />
+        </mesh>
+        <mesh ref={storyDiamondRef} geometry={shared.diamondGeo} position={[0, 2.85, 0]}>
+          <meshStandardMaterial color="#f59e0b" emissive="#d97706" emissiveIntensity={0.6} roughness={0.25} metalness={0.5} />
         </mesh>
       </group>
       )}
@@ -263,13 +274,12 @@ export function MissionMarkers() {
 
       {/* 2. Active Mission Checkpoint Arch Ring */}
       <group ref={cpGroupRef} visible={false}>
-        <mesh geometry={shared.pillarGeo} position={[0, 20, 0]} scale={[1.6, 1.35, 1.6]}>
+        <mesh geometry={shared.cpSkirtGeo} position={[0, 2.6, 0]}>
           <meshBasicMaterial
             ref={cpBeamMatRef}
             color="#34d399"
             transparent
-            opacity={0.26}
-            blending={THREE.AdditiveBlending}
+            opacity={0.14}
             depthWrite={false}
             side={THREE.DoubleSide}
           />
@@ -326,7 +336,7 @@ export function MissionMarkers() {
             <boxGeometry args={[1.62, 0.08, 2.15]} />
             <meshStandardMaterial color="#f8fafc" roughness={0.3} />
           </mesh>
-          {/* Flashing Red & Blue Siren Lightbar */}
+          {/* Flashing Red & Blue Siren Lightbar (un-tonemapped for selective bloom at dusk/night) */}
           <mesh position={[-0.4, 1.78, 0.05]}>
             <boxGeometry args={[0.68, 0.22, 0.34]} />
             <meshBasicMaterial
@@ -334,6 +344,7 @@ export function MissionMarkers() {
                 sirenRedMats.current[i] = el;
               }}
               color="#ff2a2a"
+              toneMapped={false}
             />
           </mesh>
           <mesh position={[0.4, 1.78, 0.05]}>
@@ -343,6 +354,7 @@ export function MissionMarkers() {
                 sirenBlueMats.current[i] = el;
               }}
               color="#3b82f6"
+              toneMapped={false}
             />
           </mesh>
           {/* 4 Wheels */}

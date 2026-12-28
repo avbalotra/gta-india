@@ -1,7 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import {
+  characterRuntime,
+  cycleCharacter,
+  subscribeCharacterState,
+} from '../characters/CharacterSystem';
+import type { VehicleClass } from '../characters/CharacterSystem';
+import { VehicleModelByKind } from '../world/RealVehicles';
 import { getActiveCity } from '../world/ActiveCity';
+import { createMetalPbrMaps } from '../world/PbrTextures';
+import { createHornOkPleaseTexture, createRallyBadgeTexture } from './SnowPBRMaterials';
 import { clamp } from '../world/Biomes';
 import { findClosestRoadGlobal } from '../world/RoadNetwork';
 import { triggerTrafficHornYield } from '../world/TrafficSystem';
@@ -41,6 +50,7 @@ interface PlayerControllerProps {
   onToggleRoadDebug: () => void;
   onToggleHud: () => void;
   onToggleTravel: () => void;
+  onToggleRallyHud: () => void;
   activeCityId: string;
 }
 
@@ -59,6 +69,7 @@ export function PlayerController({
   onToggleRoadDebug,
   onToggleHud,
   onToggleTravel,
+  onToggleRallyHud,
   activeCityId,
 }: PlayerControllerProps) {
   const carRootRef = useRef<THREE.Group>(null);
@@ -70,12 +81,30 @@ export function PlayerController({
   const brakeLightRMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const reverseLightMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const brakeGlowMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const paintBodyMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const paintHoodMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const paintFrameMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const paintTailMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const paintDoorLMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const paintDoorRMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const paintBodyMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const paintHoodMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const paintFrameMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const paintTailMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const paintDoorLMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const paintDoorRMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const metalPbr = useMemo(() => createMetalPbrMaps(), []);
+  const rallyBadgeTex = useMemo(() => createRallyBadgeTexture('07'), []);
+  const hornPlateTex = useMemo(() => createHornOkPleaseTexture(), []);
+  const rallyFlagRef = useRef<THREE.Mesh>(null);
+  const [drivenKind, setDrivenKind] = useState<VehicleClass>(characterRuntime.activeVehicleKind);
+  const [drivenColor, setDrivenColor] = useState<string>('#f8fafc');
+  const [inVehicleUi, setInVehicleUi] = useState<boolean>(characterRuntime.inVehicle);
+
+  useEffect(
+    () =>
+      subscribeCharacterState(() => {
+        setDrivenKind(characterRuntime.activeVehicleKind);
+        setInVehicleUi(characterRuntime.inVehicle && !characterRuntime.activeInterior);
+        const fv = characterRuntime.fleet.find((v) => v.id === characterRuntime.activeVehicleId);
+        if (fv) setDrivenColor(fv.color);
+      }),
+    []
+  );
   const headlightBeamLMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const headlightBeamRMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const headlightLensMatRef = useRef<THREE.MeshBasicMaterial>(null);
@@ -106,6 +135,8 @@ export function PlayerController({
   onToggleHudRef.current = onToggleHud;
   const onToggleTravelRef = useRef(onToggleTravel);
   onToggleTravelRef.current = onToggleTravel;
+  const onToggleRallyHudRef = useRef(onToggleRallyHud);
+  onToggleRallyHudRef.current = onToggleRallyHud;
   const startedRef = useRef(started);
   startedRef.current = started;
   const photoModeRef = useRef(photoMode);
@@ -197,8 +228,11 @@ export function PlayerController({
     return () => {
       roadGlowTex.dispose();
       brakeGlowTex.dispose();
+      metalPbr.dispose();
+      rallyBadgeTex.dispose();
+      hornPlateTex.dispose();
     };
-  }, [roadGlowTex, brakeGlowTex]);
+  }, [roadGlowTex, brakeGlowTex, metalPbr, rallyBadgeTex, hornPlateTex]);
 
   // Keyboard + first-interaction audio unlock listener
   useEffect(() => {
@@ -268,6 +302,13 @@ export function PlayerController({
       if (e.code === 'KeyT' && !e.repeat && !photoModeRef.current) {
         onToggleTravelRef.current();
       }
+      if (e.code === 'KeyV' && !e.repeat && !photoModeRef.current) {
+        onToggleRallyHudRef.current();
+      }
+      if (e.code === 'Tab' && !e.repeat && !photoModeRef.current) {
+        e.preventDefault();
+        cycleCharacter();
+      }
       if (e.code === 'Enter' && !e.repeat) {
         if (storyRuntime.phase === 'briefing') {
           beginStoryMission(physicsRef.current.x, physicsRef.current.z, physicsRef.current.heading);
@@ -313,10 +354,15 @@ export function PlayerController({
     const p = physicsRef.current;
     const k = keys.current;
 
-    // Fast Travel teleport request or Story Checkpoint retry teleport
+    // Fast Travel teleport request, character/vehicle swap, or Story Checkpoint retry teleport
     if (teleportRequest && teleportRequest.id !== lastTeleportIdRef.current) {
       lastTeleportIdRef.current = teleportRequest.id;
       resetPhysicsTo(p, teleportRequest.x, teleportRequest.z, teleportRequest.heading);
+    }
+    if (characterRuntime.pendingTeleportVehicle) {
+      const vt = characterRuntime.pendingTeleportVehicle;
+      characterRuntime.pendingTeleportVehicle = null;
+      resetPhysicsTo(p, vt.x, vt.z, vt.heading);
     }
     if (storyRuntime.pendingTeleport) {
       const tp = storyRuntime.pendingTeleport;
@@ -337,8 +383,13 @@ export function PlayerController({
       vehicleState.fuelPct = 82;
     }
 
-    // Step arcade-sim vehicle physics (idle on title screen & pause in Photo Mode / Briefing / Fail / Reward)
-    const paused = perfState.pauseWorld || isStoryWorldPaused();
+    // Pause vehicle physics during title screen, Photo Mode, Briefing, on-foot mode, interior rooms, or GTA switch zoom!
+    const paused =
+      perfState.pauseWorld ||
+      isStoryWorldPaused() ||
+      !characterRuntime.inVehicle ||
+      Boolean(characterRuntime.activeInterior) ||
+      characterRuntime.switching;
     const activeInput =
       startedRef.current && !paused
         ? {
@@ -589,14 +640,22 @@ export function PlayerController({
     if (flameMatRef.current && showFlame) {
       flameMatRef.current.color.set(Math.sin(t * 60) > 0 ? '#fb923c' : '#fde047');
     }
+    if (rallyFlagRef.current) {
+      rallyFlagRef.current.rotation.y = Math.sin(t * (7.5 + step.totalSpeed * 0.35)) * 0.3;
+    }
   });
 
-  // Chunky off-road 4x4 wheel with deep tread & red brake caliper
+  // Chunky off-road 4x4 wheel with deep tread, cross-drilled brake rotor disc & red caliper
   const renderWheel = (idx: number, isRight: boolean) => (
     <group>
+      {/* Steel ventilated brake rotor disc inside wheel hub */}
+      <mesh position={[isRight ? -0.04 : 0.04, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.24, 0.24, 0.055, 16]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.86} roughness={0.3} bumpMap={metalPbr.bumpMap} bumpScale={0.01} />
+      </mesh>
       <mesh position={[isRight ? -0.02 : 0.02, 0.12, -0.14]}>
         <boxGeometry args={[0.18, 0.2, 0.2]} />
-        <meshStandardMaterial color="#dc2626" metalness={0.4} roughness={0.35} />
+        <meshStandardMaterial color="#dc2626" metalness={0.42} roughness={0.32} />
       </mesh>
       <group
         ref={(el) => {
@@ -625,7 +684,7 @@ export function PlayerController({
   );
 
   return (
-    <group ref={carRootRef} position={[vehicleState.x, vehicleState.y, vehicleState.z]}>
+    <group ref={carRootRef} visible={inVehicleUi} position={[vehicleState.x, vehicleState.y, vehicleState.z]}>
       {/* Headlight road projection decal right ahead of the bumper */}
       <mesh position={[0, 0.08, -9.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[7.4, 15.5]} />
@@ -651,25 +710,40 @@ export function PlayerController({
         intensity={0}
       />
 
-      {/* Open-Top Pearlescent White Indian 4x4 SUV (Thar-inspired!) */}
+      {/* Driven Vehicle Chassis — full custom Thar 4x4 when driving SUV, or swapped fleet model! */}
       <group ref={chassisRef}>
+        {drivenKind !== 'suv' && (
+          <VehicleModelByKind kind={drivenKind} color={drivenColor} />
+        )}
+        <group visible={drivenKind === 'suv'}>
         {/* High-clearance matte-black ladder frame & rocker sills */}
         <mesh position={[0, 0.56, 0]} castShadow>
           <boxGeometry args={[1.92, 0.24, 4.18]} />
           <meshStandardMaterial color="#181c22" roughness={0.78} metalness={0.2} />
         </mesh>
 
-        {/* Main Pearlescent White lower tub */}
+        {/* Main Pearlescent White lower tub — clearcoated MeshPhysicalMaterial */}
         <mesh position={[0, 0.94, 0.16]} castShadow receiveShadow>
           <boxGeometry args={[1.96, 0.68, 3.88]} />
-          <meshStandardMaterial ref={paintBodyMatRef} color="#f8fafc" metalness={0.28} roughness={0.22} />
+          <meshPhysicalMaterial ref={paintBodyMatRef} color="#f8fafc" metalness={0.32} roughness={0.22} clearcoat={0.92} clearcoatRoughness={0.08} roughnessMap={metalPbr.roughnessMap} />
         </mesh>
 
-        {/* Raised squared flat SUV hood with subtle power dome */}
+        {/* Raised squared flat SUV hood with subtle power dome & clearcoat */}
         <mesh position={[0, 1.18, -1.24]} castShadow receiveShadow>
           <boxGeometry args={[1.76, 0.44, 1.56]} />
-          <meshStandardMaterial ref={paintHoodMatRef} color="#f8fafc" metalness={0.28} roughness={0.22} />
+          <meshPhysicalMaterial ref={paintHoodMatRef} color="#f8fafc" metalness={0.32} roughness={0.22} clearcoat={0.92} clearcoatRoughness={0.08} roughnessMap={metalPbr.roughnessMap} />
         </mesh>
+        {/* Right A-pillar off-road air snorkel intake */}
+        <group position={[1.03, 1.48, -0.68]}>
+          <mesh position={[0, 0.36, 0.1]} rotation={[-0.18, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.055, 0.06, 0.88, 8]} />
+            <meshStandardMaterial color="#181c22" roughness={0.72} metalness={0.2} />
+          </mesh>
+          <mesh position={[0, 0.82, 0.02]}>
+            <boxGeometry args={[0.14, 0.12, 0.18]} />
+            <meshStandardMaterial color="#111827" roughness={0.65} />
+          </mesh>
+        </group>
         {/* Black rubber hood latches */}
         {[-0.86, 0.86].map((lx) => (
           <mesh key={`latch-${lx}`} position={[lx, 1.26, -1.68]}>
@@ -678,10 +752,14 @@ export function PlayerController({
           </mesh>
         ))}
 
-        {/* Matte-black front steel bull-bar bumper + tow hooks */}
+        {/* Matte-black front steel bull-bar bumper + winch fairlead + tow hooks */}
         <mesh position={[0, 0.68, -2.26]} castShadow>
           <boxGeometry args={[2.16, 0.34, 0.36]} />
-          <meshStandardMaterial color="#1a1f26" roughness={0.72} metalness={0.3} />
+          <meshStandardMaterial color="#1a1f26" roughness={0.68} metalness={0.42} bumpMap={metalPbr.bumpMap} bumpScale={0.015} />
+        </mesh>
+        <mesh position={[0, 0.72, -2.45]}>
+          <boxGeometry args={[0.62, 0.14, 0.08]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.28} />
         </mesh>
         {[-0.45, 0.45].map((tx) => (
           <mesh key={`tow-${tx}`} position={[tx, 0.68, -2.47]}>
@@ -702,17 +780,23 @@ export function PlayerController({
           </mesh>
         ))}
 
-        {/* Matte-black chunky flared wheel-arch fenders & rock-slider side steps */}
+        {/* Matte-black chunky flared wheel-arch fenders, recessed wheel-well liners & rock-slider side steps */}
         {[
           [-1.08, -1.32],
           [1.08, -1.32],
           [-1.08, 1.24],
           [1.08, 1.24],
         ].map(([fx, fz], i) => (
-          <mesh key={`fender-${i}`} position={[fx, 0.96, fz]} castShadow receiveShadow>
-            <boxGeometry args={[0.32, 0.22, 1.12]} />
-            <meshStandardMaterial color="#1a1f26" roughness={0.78} metalness={0.18} />
-          </mesh>
+          <group key={`fender-${i}`}>
+            <mesh position={[fx, 0.96, fz]} castShadow receiveShadow>
+              <boxGeometry args={[0.32, 0.22, 1.12]} />
+              <meshStandardMaterial color="#1a1f26" roughness={0.74} metalness={0.2} />
+            </mesh>
+            <mesh position={[fx * 0.88, 0.78, fz]}>
+              <boxGeometry args={[0.14, 0.28, 0.92]} />
+              <meshStandardMaterial color="#0b0e13" roughness={0.92} />
+            </mesh>
+          </group>
         ))}
         {[-1.08, 1.08].map((sx) => (
           <mesh key={`step-${sx}`} position={[sx, 0.46, -0.02]}>
@@ -726,11 +810,13 @@ export function PlayerController({
           <group key={`door-${dx}`}>
             <mesh position={[dx, 1.14, 0.04]} castShadow receiveShadow>
               <boxGeometry args={[0.08, 0.42, 1.38]} />
-              <meshStandardMaterial
+              <meshPhysicalMaterial
                 ref={dx < 0 ? paintDoorLMatRef : paintDoorRMatRef}
                 color="#f8fafc"
-                metalness={0.28}
+                metalness={0.32}
                 roughness={0.22}
+                clearcoat={0.92}
+                clearcoatRoughness={0.08}
               />
             </mesh>
             <mesh position={[dx + (dx < 0 ? -0.05 : 0.05), 1.22, 0.42]}>
@@ -740,10 +826,22 @@ export function PlayerController({
           </group>
         ))}
 
-        {/* White rear tailgate door */}
+        {/* White rear tailgate door with spare-tire carrier bracket arms & CHMSL stop bar */}
         <mesh position={[0, 1.1, 2.08]} castShadow receiveShadow>
           <boxGeometry args={[1.92, 0.84, 0.14]} />
-          <meshStandardMaterial ref={paintTailMatRef} color="#f8fafc" metalness={0.28} roughness={0.22} />
+          <meshPhysicalMaterial ref={paintTailMatRef} color="#f8fafc" metalness={0.32} roughness={0.22} clearcoat={0.92} clearcoatRoughness={0.08} />
+        </mesh>
+        {/* Steel spare-wheel mounting bracket arms */}
+        {[-0.28, 0.28].map((bx) => (
+          <mesh key={`cararm-${bx}`} position={[bx, 1.24, 2.18]}>
+            <boxGeometry args={[0.09, 0.22, 0.18]} />
+            <meshStandardMaterial color="#1f2937" metalness={0.62} roughness={0.42} />
+          </mesh>
+        ))}
+        {/* High-mount LED stop lamp above spare wheel */}
+        <mesh position={[0, 1.82, 2.16]}>
+          <boxGeometry args={[0.52, 0.08, 0.06]} />
+          <meshBasicMaterial color="#ff2a2a" toneMapped={false} />
         </mesh>
 
         {/* Matte-black rear steel bumper + exhaust tip with nitro flame */}
@@ -766,17 +864,24 @@ export function PlayerController({
               <coneGeometry args={[0.13, 1.05, 8]} />
               <meshBasicMaterial
                 ref={i === 0 ? flameMatRef : undefined}
-                color="#fb923c"
+                color="#ff9929"
                 transparent
                 opacity={0.92}
                 blending={THREE.AdditiveBlending}
                 depthWrite={false}
+                toneMapped={false}
               />
             </mesh>
           </group>
         ))}
 
-        {/* ICONIC REAR-MOUNTED FULL-SIZE SPARE TIRE with silver alloy rim! */}
+        {/* Iconic Indian rear HORN OK PLEASE bumper plate */}
+        <mesh position={[0, 0.67, 2.4]}>
+          <planeGeometry args={[1.38, 0.32]} />
+          <meshBasicMaterial map={hornPlateTex} />
+        </mesh>
+
+        {/* ICONIC REAR-MOUNTED FULL-SIZE SPARE TIRE with rally number badge (07)! */}
         <group position={[0, 1.26, 2.34]} rotation={[Math.PI / 2, 0, 0]}>
           <mesh castShadow receiveShadow>
             <cylinderGeometry args={[0.47, 0.47, 0.34, 22]} />
@@ -792,6 +897,22 @@ export function PlayerController({
               <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
             </mesh>
           ))}
+          <mesh position={[0, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.31, 20]} />
+            <meshBasicMaterial map={rallyBadgeTex} />
+          </mesh>
+        </group>
+
+        {/* Small fluttering rally pennant flag mounted on rear roof-rack whip antenna */}
+        <group position={[-0.84, 2.12, 1.88]}>
+          <mesh position={[0, 0.56, 0]}>
+            <cylinderGeometry args={[0.022, 0.028, 1.12, 6]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <mesh ref={rallyFlagRef} position={[0.26, 0.98, 0]}>
+            <boxGeometry args={[0.52, 0.28, 0.03]} />
+            <meshBasicMaterial color="#f97316" />
+          </mesh>
         </group>
 
         {/* Open-top cabin tub + rugged interior seats & dash */}
@@ -827,14 +948,14 @@ export function PlayerController({
           <meshBasicMaterial color="#38bdf8" />
         </mesh>
 
-        {/* Upright retro windshield frame + tinted glass */}
+        {/* Upright retro windshield frame + physical clearcoat reflective glass */}
         <mesh position={[0, 1.72, -0.52]} rotation={[-0.16, 0, 0]} castShadow>
           <boxGeometry args={[1.92, 0.78, 0.12]} />
-          <meshStandardMaterial ref={paintFrameMatRef} color="#f8fafc" metalness={0.28} roughness={0.22} />
+          <meshPhysicalMaterial ref={paintFrameMatRef} color="#f8fafc" metalness={0.32} roughness={0.22} clearcoat={0.92} clearcoatRoughness={0.08} />
         </mesh>
         <mesh position={[0, 1.72, -0.52]} rotation={[-0.16, 0, 0]}>
           <boxGeometry args={[1.64, 0.58, 0.14]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.92} roughness={0.08} transparent opacity={0.78} />
+          <meshPhysicalMaterial color="#102030" metalness={0.12} roughness={0.05} ior={1.52} reflectivity={0.95} clearcoat={1.0} clearcoatRoughness={0.04} transparent opacity={0.46} />
         </mesh>
         {/* Side wing mirrors */}
         {[-1.08, 1.08].map((mx) => (
@@ -863,20 +984,33 @@ export function PlayerController({
             </mesh>
           </group>
         ))}
-        {/* Overhead roof-rack crossbars */}
+        {/* Overhead roof-rack crossbars + auxiliary amber LED lightbar pods */}
         {[-0.45, 0.65, 1.32, 1.88].map((rz) => (
           <mesh key={`rack-${rz}`} position={[0, 2.12, rz]} rotation={[0, 0, Math.PI / 2]} castShadow>
             <cylinderGeometry args={[0.045, 0.045, 1.78, 8]} />
-            <meshStandardMaterial color="#181c22" metalness={0.45} roughness={0.45} />
+            <meshStandardMaterial color="#181c22" metalness={0.55} roughness={0.42} />
           </mesh>
         ))}
+        {/* Auxiliary amber rally light pods along front roof rail */}
+        {[-0.46, 0, 0.46].map((lx) => (
+          <group key={`pod-${lx}`} position={[lx, 2.22, -0.45]}>
+            <mesh>
+              <boxGeometry args={[0.24, 0.14, 0.12]} />
+              <meshStandardMaterial color="#111827" roughness={0.5} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, 0, -0.065]}>
+              <planeGeometry args={[0.18, 0.09]} />
+              <meshBasicMaterial color="#fbbf24" toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
 
-        {/* Retro Twin Round LED Halo Headlights + Volumetric Cones */}
+        {/* Retro Twin Round LED Halo Headlights + Volumetric Cones (HDR un-tonemapped for selective bloom!) */}
         {[-0.64, 0.64].map((hx, i) => (
           <group key={`hl-${hx}`} position={[hx, 1.08, -2.09]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.19, 0.19, 0.08, 14]} />
-              <meshBasicMaterial ref={i === 0 ? headlightLensMatRef : undefined} color="#fffef0" />
+              <meshBasicMaterial ref={i === 0 ? headlightLensMatRef : undefined} color="#fffef0" toneMapped={false} />
             </mesh>
             <mesh position={[0, -0.45, -7.2]} rotation={[Math.PI / 2 + 0.05, 0, 0]}>
               <coneGeometry args={[1.95, 14.5, 12, 1, true]} />
@@ -923,9 +1057,11 @@ export function PlayerController({
             depthWrite={false}
           />
         </mesh>
+        </group>
       </group>
 
-      {/* 4 Chunky Off-Road Wheels */}
+      {/* 4 Chunky Off-Road Wheels (Thar 4x4 only — swapped fleet models render their own detailed alloys!) */}
+      <group visible={drivenKind === 'suv'}>
       <group ref={wheelFLPivotRef} position={[-1.08, 0.46, -1.32]}>
         {renderWheel(0, false)}
       </group>
@@ -934,6 +1070,7 @@ export function PlayerController({
       </group>
       <group position={[-1.08, 0.46, 1.24]}>{renderWheel(2, false)}</group>
       <group position={[1.08, 0.46, 1.24]}>{renderWheel(3, true)}</group>
+      </group>
     </group>
   );
 }

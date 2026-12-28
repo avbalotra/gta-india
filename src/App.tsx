@@ -27,16 +27,24 @@ import type { CityPack } from './cities/CityPack';
 import { getActiveCity, setActiveCity } from './world/ActiveCity';
 import { IndiaMap } from './world/IndiaMap';
 import { PuneDistrict } from './world/PuneDistrict';
+import { KashmirRallyZone } from './world/KashmirRallyZone';
+import { HighwayInfrastructure } from './world/HighwayInfrastructure';
+import { Interiors } from './world/Interiors';
+import { RealVehiclesFleet } from './world/RealVehicles';
+import { CharacterController } from './characters/CharacterController';
+import { CharacterWheel } from './ui/CharacterWheel';
 import { RoadGraphDebug } from './world/RoadGraphDebug';
 import { TrafficVehicles } from './world/TrafficVehicles';
 import { initTrafficSystem } from './world/TrafficSystem';
 import { rebuildRoadGraphForCity } from './world/RoadGraph';
 import { DayNightSky } from './engine/DayNightSky';
+import { PostProcessing } from './engine/PostProcessing';
 import { PlayerController } from './engine/PlayerController';
 import { CameraRig } from './engine/CameraRig';
 import { PerformanceGuard } from './engine/PerformanceGuard';
 import { TireMarks } from './effects/TireMarks';
 import { Particles } from './effects/Particles';
+import { VolumetricAtmosphere } from './effects/VolumetricAtmosphere';
 import { MissionMarkers } from './gameplay/MissionMarkers';
 import {
   BOOST_TIERS,
@@ -45,6 +53,7 @@ import {
   cancelMission,
   rebuildCityPickups,
   resetSavedProgress,
+  spendCash,
   startMission,
   subscribeMissionState,
   upgradeBoostTier,
@@ -55,6 +64,7 @@ import type { StorySnapshot } from './gameplay/StoryMission';
 import { clearWantedLevel, wantedRuntime } from './gameplay/WantedSystem';
 import { MiniMap } from './ui/MiniMap';
 import { HUD } from './ui/HUD';
+import { RallyHUD } from './ui/RallyHUD';
 import { StoryHUD } from './ui/StoryHUD';
 import { TravelScreen } from './ui/TravelScreen';
 import { MobileControls } from './ui/MobileControls';
@@ -62,6 +72,7 @@ import { PhotoMode } from './ui/PhotoMode';
 import { getFastTravelPoints } from './world/Biomes';
 import { perfState, skyState, vehicleState } from './state/worldState';
 import type {
+  ColorGradePreset,
   FastTravelId,
   GraphicsQuality,
   HeadlightMode,
@@ -116,6 +127,10 @@ const CONTROLS_LIST: [string, string][] = [
   ['G', 'Garage (Paint & Nitro)'],
   ['P', 'Photo Mode'],
   ['T', 'Travel (City Packs)'],
+  ['Tab / Alt', 'Switch Character'],
+  ['F', 'Enter / Exit Vehicle'],
+  ['E', 'Enter Place / Mission'],
+  ['V', 'Rally HUD Toggle'],
   ['U', 'Hide / Show HUD'],
   ['B', 'Road Graph Debug'],
   ['R', 'Reset Car to Road'],
@@ -136,6 +151,9 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>('high');
+  const [colorGrade, setColorGrade] = useState<ColorGradePreset>('default');
+  const [motionBlurOn, setMotionBlurOn] = useState(true);
+  const [rallyHudOpen, setRallyHudOpen] = useState(false);
   const [timePreset, setTimePreset] = useState<TimePreset>('day');
   const [activeTravel, setActiveTravel] = useState<FastTravelId>(() => getActiveCity().fastTravel[0]?.id ?? '');
   const [teleportRequest, setTeleportRequest] = useState<TeleportRequest | null>(null);
@@ -191,7 +209,7 @@ export function App() {
         fpsRef.current.textContent = `${perfState.fps} FPS`;
       }
       if (statsRef.current) {
-        statsRef.current.textContent = `Calls: ${perfState.drawCalls} · Tris: ${Math.round(perfState.triangles / 1000)}k · Chunks: ${perfState.chunksLoaded} (L0:${perfState.lod0} L1:${perfState.lod1} L2:${perfState.lod2})`;
+        statsRef.current.textContent = `Calls:${perfState.drawCalls} · Tris:${Math.round(perfState.triangles / 1000)}k · Refl:${perfState.planarReflectionActive ? 'ON' : 'OFF'} · Blur:${perfState.motionBlurEnabled && perfState.motionBlurActive ? 'ON' : 'OFF'} · Shad:${perfState.shadowMapRes}`;
       }
     }, 180);
     return () => window.clearInterval(id);
@@ -303,6 +321,13 @@ export function App() {
   const handleToggleHud = useCallback(() => {
     setHudHidden((prev) => !prev);
   }, []);
+  const handleToggleRallyHud = useCallback(() => {
+    setRallyHudOpen((prev) => {
+      const next = !prev;
+      perfState.rallyHudVisible = next;
+      return next;
+    });
+  }, []);
 
   const handleCapturePhoto = useCallback(() => {
     perfState.captureRequested = true;
@@ -336,16 +361,18 @@ export function App() {
     >
       <SceneErrorBoundary>
         <Canvas
-          shadows={graphicsQuality !== 'low'}
+          shadows={graphicsQuality === 'low' ? false : 'soft'}
           dpr={[1, 1.5]}
           camera={{ fov: 50, near: 0.4, far: 4800, position: [14, 18, -110] }}
           gl={{
             antialias: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.06,
+            toneMappingExposure: 1.02,
           }}
           onCreated={({ gl }) => {
+            gl.shadowMap.enabled = graphicsQuality !== 'low';
+            gl.shadowMap.type = THREE.PCFSoftShadowMap;
             gl.domElement.addEventListener('webglcontextlost', (e) => {
               e.preventDefault();
             });
@@ -357,13 +384,27 @@ export function App() {
             onAutoDowngrade={handleAutoDowngrade}
           />
           <DayNightSky preset={timePreset} quality={graphicsQuality} />
-          <IndiaMap key={`map-${activeCityPack.id}`} />
-          <PuneDistrict key={`dist-${activeCityPack.id}`} />
+          <IndiaMap key={`map-${activeCityPack.id}`} quality={graphicsQuality} />
+          <PuneDistrict key={`dist-${activeCityPack.id}`} quality={graphicsQuality} />
+          <KashmirRallyZone
+            key={`ksh-${activeCityPack.id}`}
+            quality={graphicsQuality}
+            visible={!(activeCityPack.terrain.sea && activeCityPack.terrain.sea.width > 300)}
+          />
+          <HighwayInfrastructure
+            key={`hwy-${activeCityPack.id}`}
+            quality={graphicsQuality}
+            visible={!(activeCityPack.terrain.sea && activeCityPack.terrain.sea.width > 300)}
+          />
+          <RealVehiclesFleet />
+          <CharacterController started={started} photoMode={photoMode} />
+          <Interiors onOpenGarage={handleToggleGarage} onSpendCash={spendCash} />
           <RoadGraphDebug key={`dbg-${activeCityPack.id}`} visible={roadDebug} />
           <TrafficVehicles key={`trf-${activeCityPack.id}`} />
           <MissionMarkers key={`mrk-${activeCityPack.id}`} />
           <TireMarks />
           <Particles />
+          <VolumetricAtmosphere quality={graphicsQuality} />
           <PlayerController
             started={started}
             photoMode={photoMode}
@@ -379,6 +420,7 @@ export function App() {
             onToggleRoadDebug={handleToggleRoadDebug}
             onToggleHud={handleToggleHud}
             onToggleTravel={handleToggleTravel}
+            onToggleRallyHud={handleToggleRallyHud}
             activeCityId={activeCityPack.id}
           />
           <CameraRig
@@ -386,7 +428,9 @@ export function App() {
             photoMode={photoMode}
             photoFov={photoFov}
             teleportRequest={teleportRequest}
+            quality={graphicsQuality}
           />
+          <PostProcessing quality={graphicsQuality} colorGrade={colorGrade} />
         </Canvas>
       </SceneErrorBoundary>
 
@@ -764,6 +808,82 @@ export function App() {
                   </div>
                 </div>
 
+                {/* Color Grading Preset */}
+                <div>
+                  <div className="text-[9px] uppercase tracking-[0.18em] text-white/45 mb-1.5">
+                    Color Grading
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {([
+                      ['default', 'Default'],
+                      ['golden_rp', 'Golden RP'],
+                      ['himalayan_crisp', 'Himalayan'],
+                      ['kashmir_film', 'Kashmir Film'],
+                    ] as [ColorGradePreset, string][]).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          setColorGrade(id);
+                          perfState.colorGradePreset = id;
+                        }}
+                        className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+                          colorGrade === id
+                            ? 'bg-sky-400 text-slate-950'
+                            : 'bg-white/6 text-white/75 hover:bg-white/14'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Kashmir Rally & Motion Blur Controls */}
+                <div className="grid grid-cols-3 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !motionBlurOn;
+                      setMotionBlurOn(next);
+                      perfState.motionBlurEnabled = next;
+                    }}
+                    className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+                      motionBlurOn
+                        ? 'bg-cyan-400/25 text-cyan-200 border border-cyan-400/40'
+                        : 'bg-white/6 text-white/60 hover:bg-white/14'
+                    }`}
+                  >
+                    Blur: {motionBlurOn ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleRallyHud}
+                    className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+                      rallyHudOpen
+                        ? 'bg-amber-400/25 text-amber-200 border border-amber-400/40'
+                        : 'bg-white/6 text-white/75 hover:bg-white/14'
+                    }`}
+                  >
+                    Rally [V]
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (getFastTravelPoints().some((p) => p.id === 'gulmarg')) {
+                        handleFastTravel('gulmarg');
+                        setColorGrade('kashmir_film');
+                        setTimePreset('golden');
+                        setRallyHudOpen(true);
+                        setSettingsOpen(false);
+                      }
+                    }}
+                    className="py-1.5 rounded-lg text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 hover:bg-emerald-500/30 cursor-pointer"
+                  >
+                    Gulmarg
+                  </button>
+                </div>
+
                 {/* Time of Day Quick Switch */}
                 <div>
                   <div className="text-[9px] uppercase tracking-[0.18em] text-white/45 mb-1.5">
@@ -886,6 +1006,8 @@ export function App() {
           </div>
           )}
 
+          <RallyHUD visible={rallyHudOpen && !storyPlaying} />
+          <CharacterWheel />
           <HUD
             cash={save?.cash ?? 12780}
             bank={save?.bank ?? 235000}
